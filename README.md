@@ -9,6 +9,7 @@ Página de colección de una perfumería de lujo **ficticia** de Grasse. Sigue l
 - Next.js 16.4 (App Router, Cache Components) + TypeScript estricto
 - Tailwind CSS 4
 - Three.js 0.186 + React Three Fiber 9 + Drei 10 (`MeshTransmissionMaterial`, `Environment` con `Lightformer`; sin HDRI ni modelos externos)
+- three-gpu-pathtracer 0.0.24 (solo desarrollo) para las fotos de producto
 - Playwright para pruebas e2e
 
 ## Comandos
@@ -42,14 +43,15 @@ scripts/render-flacons.mjs    captura las fotos de producto
 
 ## Fotos de producto
 
-Las imágenes no son fotos ni recursos externos: son renders del propio frasco 3D, compuestos como bodegones editoriales: luz de ventana, mármol blanco, interior desenfocado y el mineral de cada perfume como atrezo (sal, esquisto, tiza con pétalos de iris), además de la caja de la marca. Todas las texturas (mármol, etiqueta, caja, fondo) se generan por código en `scene/textures.ts`, y el atrezo vive en `scene/props.tsx`. Las capturas se guardan como JPEG de calidad 90.
+Las imágenes no son fotos ni recursos externos: son renders del propio frasco 3D, calculados con trazado de rayos (`three-gpu-pathtracer`): refracción real en el cristal y el perfume, sombras suaves de ventana, luz que rebota en el mármol y profundidad de campo de una lente larga. La escena es un bodegón editorial: mármol blanco, interior desenfocado, el mineral de cada perfume como atrezo (sal, esquisto, tiza con pétalos de iris) y la caja negra de la marca. La etiqueta es negra con letras doradas y el tapón, piedra negra pulida. Todas las texturas (mármol, etiqueta, caja, fondo y el entorno HDR de estudio) se generan por código en `scene/textures.ts`, y el atrezo vive en `scene/props.tsx`. Cada foto acumula 400 muestras (unos 4–13 minutos por foto en una RTX 2060) y se guarda como JPEG de calidad 92.
 
 Para regenerarlas tras cambiar la escena:
 
 ```bash
 npm run dev
 npm run render:flacons            # todas
-npm run render:flacons tapon trio # solo algunas
+npm run render:flacons tapon hero # solo algunas
+SAMPLES=800 npm run render:flacons # menos ruido, más tiempo
 ```
 
 ## Publicar como Artifact de Claude
@@ -58,7 +60,7 @@ npm run render:flacons tapon trio # solo algunas
 
 ## Decisiones de diseño
 
-- **Paleta mineral** (bruma, pizarra, granate) en lugar del clásico negro y dorado.
+- **Paleta negro, dorado y blanco:** Negro `#0B0B0D`, Dorado `#C6A667`, Blanco `#F7F5F0`, Carbón `#343434`. Los componentes usan tokens semánticos (`paper`, `surface`, `ink`, `muted`, `line`, `gold`) y la clase `.theme-dark` los invierte para las secciones negras.
 - **Tipografía:** Marcellus, con aire de inscripción en piedra, para titulares; Hanken Grotesk para el texto.
 - **Una única coreografía de entrada**, en CSS puro: empieza en el primer pintado y no retrasa el LCP.
 - **Un solo canvas WebGL** (el visor de cerca); el resto son imágenes optimizadas por `next/image`.
