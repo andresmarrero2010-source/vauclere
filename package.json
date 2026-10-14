@@ -11,7 +11,8 @@
     "test:e2e": "npm run build && playwright test",
     "check": "npm run typecheck && npm run lint && npm run build",
     "render:flacons": "node scripts/render-flacons.mjs",
-    "export:artifact": "next build && node scripts/export-artifact.mjs"
+    "export:artifact": "next build && node scripts/export-artifact.mjs",
+    "build:html": "next build && node scripts/build-html.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

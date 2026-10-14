@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Generated output: static export and the Artifact bundle.
     ".next-export/**",
     "artifact/**",
+    "artifact-html/**",
+    "html/**",
     ".qa/**",
   ]),
 ]);

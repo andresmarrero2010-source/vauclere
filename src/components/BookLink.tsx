@@ -16,7 +16,14 @@ export function BookLink({
   ariaLabel?: string;
 }) {
   return (
-    <a href="#cita" className={className} aria-label={ariaLabel} onClick={() => setBookingScent(scent)}>
+    <a
+      href="#cita"
+      className={className}
+      aria-label={ariaLabel}
+      // Also read by the plain-HTML build (scripts/build-html.mjs), which has no React.
+      data-scent={scent}
+      onClick={() => setBookingScent(scent)}
+    >
       {children}
     </a>
   );

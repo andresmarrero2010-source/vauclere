@@ -54,6 +54,15 @@ npm run render:flacons tapon hero # solo algunas
 SAMPLES=800 npm run render:flacons # menos ruido, más tiempo
 ```
 
+## Versión HTML (sin Next.js)
+
+`STATIC_EXPORT=1 npm run build:html` genera una versión de la web en HTML, CSS y JavaScript simples, sin React ni Next.js:
+
+- `html/`: `index.html` más `assets/` (CSS, JS, imágenes). Se puede subir tal cual a cualquier alojamiento estático (Netlify, GitHub Pages, un hosting tradicional), en la raíz o en una subcarpeta.
+- `artifact-html/index.html`: la misma página en un solo archivo, con CSS y JS incrustados, para publicarla como Artifact de Claude.
+
+Reutiliza el HTML y el CSS que genera el build estático, así que se ve igual que la versión React. Las interacciones (carruseles, fichas, acordeón, formulario) están en `src/html/app.js` y el visor 3D en `src/html/viewer.js`, con Three.js 0.170 desde cdnjs.
+
 ## Publicar como Artifact de Claude
 
 `STATIC_EXPORT=1 npm run export:artifact` genera una copia estática en `artifact/`, adaptada al visor de Artifacts: rutas calculadas en el navegador, fuentes incrustadas y recursos bajo `site/_next/`. Esa carpeta es la que se publica.
