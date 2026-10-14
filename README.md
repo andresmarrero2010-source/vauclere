@@ -42,7 +42,9 @@ scripts/render-flacons.mjs    captura las fotos de producto
 
 ## Fotos de producto
 
-Las imágenes no son fotos ni recursos externos: son renders del frasco 3D. Para regenerarlas tras cambiar la escena:
+Las imágenes no son fotos ni recursos externos: son renders del propio frasco 3D, compuestos como bodegones editoriales: luz de ventana, mármol blanco, interior desenfocado y el mineral de cada perfume como atrezo (sal, esquisto, tiza con pétalos de iris), además de la caja de la marca. Todas las texturas (mármol, etiqueta, caja, fondo) se generan por código en `scene/textures.ts`, y el atrezo vive en `scene/props.tsx`. Las capturas se guardan como JPEG de calidad 90.
+
+Para regenerarlas tras cambiar la escena:
 
 ```bash
 npm run dev

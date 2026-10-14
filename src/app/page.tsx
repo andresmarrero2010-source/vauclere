@@ -1,20 +1,19 @@
 import Image, { type StaticImageData } from "next/image";
 import type { ReactNode } from "react";
-import ambreOscuro from "@/assets/flacons/ambre-oscuro.png";
-import ambreImg from "@/assets/flacons/ambre-de-sel.png";
-import coffretImg from "@/assets/flacons/coffret.png";
-import irisOscuro from "@/assets/flacons/iris-oscuro.png";
-import irisImg from "@/assets/flacons/iris-de-craie.png";
-import taponImg from "@/assets/flacons/tapon.png";
-import trioImg from "@/assets/flacons/trio.png";
-import vetiverOscuro from "@/assets/flacons/vetiver-oscuro.png";
-import vetiverImg from "@/assets/flacons/vetiver-noir.png";
+import ambreImg from "@/assets/flacons/ambre-de-sel.jpg";
+import atelierImg from "@/assets/flacons/atelier.jpg";
+import coffretImg from "@/assets/flacons/coffret.jpg";
+import frascoImg from "@/assets/flacons/frasco.jpg";
+import heroImg from "@/assets/flacons/hero.jpg";
+import irisImg from "@/assets/flacons/iris-de-craie.jpg";
+import mineralesImg from "@/assets/flacons/minerales.jpg";
+import taponImg from "@/assets/flacons/tapon.jpg";
+import vetiverImg from "@/assets/flacons/vetiver-noir.jpg";
 import { AppointmentForm } from "@/components/AppointmentForm";
 import { BookLink } from "@/components/BookLink";
 import { Carousel } from "@/components/Carousel";
 import { CalendarIcon, CoffretIcon, CompareIcon, FlaconIcon } from "@/components/icons";
 import { MineralAccordion } from "@/components/MineralAccordion";
-import { MineralsArt } from "@/components/MineralsArt";
 import { StoryTile } from "@/components/StoryTile";
 import { capitalize, coffret, fragrances, type Fragrance } from "@/lib/fragrances";
 
@@ -142,7 +141,7 @@ export default function Home() {
         </nav>
 
         {/* Hero */}
-        <section aria-labelledby="hero-title" className="bg-nieve pt-12 sm:pt-16">
+        <section aria-labelledby="hero-title" className="pt-12 sm:pt-16">
           <div className="wrap text-center">
             <h1 id="hero-title" className="t-display">
               <span className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
@@ -157,11 +156,12 @@ export default function Home() {
           </div>
           <div data-intro-stage className="wrap mt-6">
             <Image
-              src={trioImg}
-              alt="Los tres frascos de Vauclère, de cristal tallado con tapón de piedra: ámbar, oliva y lila"
+              src={heroImg}
+              alt="Los tres frascos de Vauclère sobre mármol blanco junto a una ventana: Ambre de sel, Vétiver noir e Iris de craie"
               preload
+              placeholder="blur"
               sizes="(min-width: 1120px) 1120px, 100vw"
-              className="photo-fade h-auto w-full"
+              className="cut h-auto w-full"
             />
           </div>
         </section>
@@ -170,15 +170,15 @@ export default function Home() {
         <section aria-label="Destacados" className="pt-14 pb-20 sm:pt-20 sm:pb-28">
           <Carousel label="Destacados" gapClass="gap-4">
             <li className="w-[min(88vw,1120px)] shrink-0 snap-start">
-              <article className="cut grid h-full items-center overflow-hidden bg-ardoise text-craie md:grid-cols-2">
-                <div className="p-8 sm:p-12">
-                  <p className="text-[#e3a3ae]">Nuevo</p>
+              <article className="cut grid h-full overflow-hidden bg-nieve md:grid-cols-2">
+                <div className="self-center p-8 sm:p-12">
+                  <p className="text-granate">Nuevo</p>
                   <h2 className="t-title mt-2">Iris de craie</h2>
-                  <p className="t-lede mt-4 max-w-[30ch] text-craie/80">{fragrances[2].line}</p>
+                  <p className="t-lede mt-4 max-w-[30ch] text-liquen">{fragrances[2].line}</p>
                   <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                     <a
                       href="#iris-de-craie"
-                      className="facet inline-flex min-h-11 items-center px-6 text-ardoise [--facet-bg:var(--craie)]"
+                      className="facet inline-flex min-h-11 items-center px-6 text-craie"
                     >
                       Verlo de cerca
                     </a>
@@ -188,16 +188,17 @@ export default function Home() {
                   </div>
                 </div>
                 <Image
-                  src={irisOscuro}
-                  alt="Frasco de Iris de craie con líquido lila"
+                  src={irisImg}
+                  alt="Frasco de Iris de craie junto a un bloque de tiza y pétalos de iris"
+                  placeholder="blur"
                   sizes="(min-width: 768px) 560px, 88vw"
-                  className="photo-fade mx-auto h-auto w-[78%] md:w-full"
+                  className="aspect-[4/5] h-full w-full object-cover md:aspect-auto"
                 />
               </article>
             </li>
             <li className="w-[min(88vw,1120px)] shrink-0 snap-start">
-              <article className="cut grid h-full items-center overflow-hidden bg-nieve md:grid-cols-2">
-                <div className="p-8 sm:p-12">
+              <article className="cut grid h-full overflow-hidden bg-nieve md:grid-cols-2">
+                <div className="self-center p-8 sm:p-12">
                   <h2 className="t-title">{coffret.name}</h2>
                   <p className="t-lede mt-4 max-w-[30ch] text-liquen">{coffret.line}</p>
                   <p className="mt-4">
@@ -209,9 +210,10 @@ export default function Home() {
                 </div>
                 <Image
                   src={coffretImg}
-                  alt="Coffret con los tres frascos en formato pequeño"
+                  alt="Los tres frascos en formato pequeño delante de la caja de Vauclère"
+                  placeholder="blur"
                   sizes="(min-width: 768px) 560px, 88vw"
-                  className="photo-fade mx-auto h-auto w-[78%] md:w-full"
+                  className="aspect-square h-full w-full object-cover md:aspect-auto"
                 />
               </article>
             </li>
@@ -233,22 +235,23 @@ export default function Home() {
             <Carousel label="Perfumes de la colección">
               {fragrances.map((f) => (
                 <li key={f.slug} className="w-[min(78vw,320px)] shrink-0 snap-start">
-                  <article className="cut flex h-full flex-col items-center bg-nieve px-6 pt-4 pb-8 text-center">
+                  <article className="cut flex h-full flex-col items-center bg-nieve pb-8 text-center">
                     <Image
                       src={productShots[f.slug]}
-                      alt={`Frasco de ${f.name}`}
+                      alt={`Frasco de ${f.name} sobre mármol, con ${f.mineral.toLowerCase()}`}
+                      placeholder="blur"
                       sizes="(min-width: 640px) 320px, 78vw"
-                      className="photo-fade h-auto w-[88%]"
+                      className="aspect-[4/5] w-full object-cover"
                     />
-                    <p className="min-h-5 text-sm text-granate">{f.isNew ? "Nuevo" : ""}</p>
+                    <p className="mt-5 min-h-5 px-6 text-sm text-granate">{f.isNew ? "Nuevo" : ""}</p>
                     <p className="mt-3 flex items-center gap-2 text-sm text-liquen">
                       <span aria-hidden="true" className="h-3 w-3" style={{ background: f.liquid }} />
                       {f.mineral}
                     </p>
-                    <h3 className="t-heading mt-2">{f.name}</h3>
-                    <p className="mt-3 max-w-[26ch] text-liquen">{f.line}</p>
+                    <h3 className="t-heading mt-2 px-6">{f.name}</h3>
+                    <p className="mt-3 max-w-[26ch] px-6 text-liquen">{f.line}</p>
                     <p className="mt-auto pt-6">100 ml, {f.price}</p>
-                    <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+                    <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6">
                       <BookLink
                         scent={f.slug}
                         className="facet inline-flex min-h-11 items-center px-5 text-craie"
@@ -268,17 +271,23 @@ export default function Home() {
                 </li>
               ))}
               <li className="w-[min(78vw,320px)] shrink-0 snap-start">
-                <article className="cut flex h-full flex-col items-center bg-nieve px-6 pt-4 pb-8 text-center">
-                  <Image src={coffretImg} alt={coffret.name} sizes="(min-width: 640px) 320px, 78vw" className="photo-fade h-auto w-[88%]" />
-                  <p className="min-h-5 text-sm" />
+                <article className="cut flex h-full flex-col items-center bg-nieve pb-8 text-center">
+                  <Image
+                    src={coffretImg}
+                    alt={`${coffret.name}: los tres frascos pequeños y la caja`}
+                    placeholder="blur"
+                    sizes="(min-width: 640px) 320px, 78vw"
+                    className="aspect-[4/5] w-full object-cover"
+                  />
+                  <p className="mt-5 min-h-5 text-sm" />
                   <p className="mt-3 flex items-center gap-1.5 text-sm text-liquen">
                     {liquids.map((l) => (
                       <span key={l} aria-hidden="true" className="h-3 w-3" style={{ background: l }} />
                     ))}
                     <span className="ml-1">Los tres minerales</span>
                   </p>
-                  <h3 className="t-heading mt-2">{coffret.name}</h3>
-                  <p className="mt-3 max-w-[26ch] text-liquen">{coffret.line}</p>
+                  <h3 className="t-heading mt-2 px-6">{coffret.name}</h3>
+                  <p className="mt-3 max-w-[26ch] px-6 text-liquen">{coffret.line}</p>
                   <p className="mt-auto pt-6">
                     {coffret.contents}, {coffret.price}
                   </p>
@@ -299,7 +308,8 @@ export default function Home() {
               <StoryTile
                 topic="Minerales"
                 title="Sal, esquisto y tiza."
-                visual={<MineralsArt className="absolute inset-x-0 bottom-6 mx-auto w-[92%]" />}
+                cover
+                visual={<Image src={mineralesImg} alt="" placeholder="blur" sizes="340px" className="h-full w-full object-cover" />}
               >
                 <p>
                   Recogemos el mineral a mano y en su momento: la sal en agosto, cuando cristaliza en las salinas de
@@ -315,11 +325,11 @@ export default function Home() {
                 </ul>
               </StoryTile>
               <StoryTile
-                tone="dark"
                 topic="El frasco"
+                cover
                 title="Ocho caras talladas a mano."
                 visual={
-                  <Image src={vetiverOscuro} alt="" sizes="340px" className="photo-fade absolute inset-x-0 bottom-0 mx-auto h-auto w-[92%]" />
+                  <Image src={frascoImg} alt="" placeholder="blur" sizes="340px" className="h-full w-full object-cover" />
                 }
               >
                 <p>
@@ -346,10 +356,10 @@ export default function Home() {
                 </p>
               </StoryTile>
               <StoryTile
-                tone="dark"
                 topic="El tapón"
+                cover
                 title="Una piedra distinta en cada pieza."
-                visual={<Image src={taponImg} alt="" sizes="340px" className="photo-fade absolute inset-x-0 bottom-0 h-auto w-full" />}
+                visual={<Image src={taponImg} alt="" placeholder="blur" sizes="340px" className="h-full w-full object-cover" />}
               >
                 <p>
                   El tapón no es de vidrio: es una piedra tallada en facetas irregulares. Por eso no hay dos iguales, y
@@ -371,11 +381,11 @@ export default function Home() {
                 </p>
               </StoryTile>
               <StoryTile
-                tone="dark"
                 topic="El atelier"
+                cover
                 title="Pruébalos sobre la piel."
                 visual={
-                  <Image src={ambreOscuro} alt="" sizes="340px" className="photo-fade absolute inset-x-0 bottom-0 mx-auto h-auto w-[92%]" />
+                  <Image src={atelierImg} alt="" placeholder="blur" sizes="340px" className="h-full w-full object-cover" />
                 }
               >
                 <p>
@@ -408,7 +418,7 @@ export default function Home() {
                   {fragrances.map((f) => (
                     <th key={f.slug} scope="col" className="px-4 pb-6 align-bottom font-normal">
                       <span className="cut mb-4 block w-28 bg-nieve [--cut:10px] sm:w-36">
-                        <Image src={productShots[f.slug]} alt="" sizes="160px" className="photo-fade h-auto w-full" />
+                        <Image src={productShots[f.slug]} alt="" sizes="160px" className="aspect-[4/5] w-full object-cover" />
                       </span>
                       <span className="t-heading block">{f.name}</span>
                       <span className="mt-1 block text-liquen">100 ml, {f.price}</span>

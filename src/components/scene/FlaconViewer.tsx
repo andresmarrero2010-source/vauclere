@@ -5,7 +5,8 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { onSceneChange } from "@/lib/scene-state";
-import { applyToneMapping, Flacon, Studio, type Quality } from "./flacon";
+import { applyToneMapping, Flacon, GlassBuffer, Studio, type Quality } from "./flacon";
+import { useLabelTextures } from "./labels";
 import { viewerRotation } from "./viewer-rotation";
 
 const CAMERA_FOV = 26;
@@ -71,6 +72,7 @@ export default function FlaconViewer({ reducedMotion, inView, backdrop, onReady 
   );
   const backdropColor = useMemo(() => new THREE.Color(backdrop), [backdrop]);
   const frameloop = !inView ? "never" : reducedMotion ? "demand" : "always";
+  const labels = useLabelTextures();
 
   return (
     <Canvas
@@ -97,9 +99,11 @@ export default function FlaconViewer({ reducedMotion, inView, backdrop, onReady 
         frames={reducedMotion ? 1 : Infinity}
         color="#1c2627"
       />
-      <Turntable reducedMotion={reducedMotion}>
-        <Flacon quality={quality} backdrop={backdropColor} instant={reducedMotion} />
-      </Turntable>
+      <GlassBuffer resolution={quality === "low" ? 640 : 1024}>
+        <Turntable reducedMotion={reducedMotion}>
+          <Flacon quality={quality} backdrop={backdropColor} labels={labels} instant={reducedMotion} />
+        </Turntable>
+      </GlassBuffer>
     </Canvas>
   );
 }

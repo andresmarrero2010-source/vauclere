@@ -6,38 +6,44 @@ import { PlusIcon } from "./icons";
 type Props = {
   topic: string;
   title: string;
-  /** Visual filling the tile below the text. */
+  /** Visual: fills the area below the text, or the whole tile with `cover`. */
   visual: ReactNode;
   /** Full story shown in the dialog. */
   children: ReactNode;
-  tone?: "light" | "dark";
+  /** The visual is a photograph covering the whole tile, with the text over its top. */
+  cover?: boolean;
 };
 
 /**
  * Tall tile in the "how it is made" gallery. The + button opens a native modal
  * dialog (focus trap, Escape and focus return come from the platform).
  */
-export function StoryTile({ topic, title, visual, children, tone = "light" }: Props) {
+export function StoryTile({ topic, title, visual, children, cover = false }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const dark = tone === "dark";
 
   return (
     <li className="w-[min(78vw,340px)] shrink-0 snap-start">
-      <article
-        className={`cut relative flex h-[520px] flex-col overflow-hidden sm:h-[580px] ${
-          dark ? "bg-ardoise text-craie" : "bg-nieve text-ardoise"
-        }`}
-      >
+      <article className="cut relative flex h-[520px] flex-col overflow-hidden bg-nieve text-ardoise sm:h-[580px]">
+        {cover && (
+          <>
+            <div className="absolute inset-0">{visual}</div>
+            {/* Keeps the title legible over the bright wall at the top of the photo */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-nieve/90 via-nieve/45 to-transparent"
+            />
+          </>
+        )}
         <div className="relative z-10 p-7 pr-8">
-          <p className={dark ? "text-craie/70" : "text-liquen"}>{topic}</p>
+          <p className="text-liquen">{topic}</p>
           <h3 className="t-heading mt-2 max-w-[14ch]">{title}</h3>
         </div>
-        <div className="relative min-h-0 flex-1">{visual}</div>
+        {!cover && <div className="relative min-h-0 flex-1">{visual}</div>}
         <button
           type="button"
           onClick={() => dialog.current?.showModal()}
-          className={`icon-btn absolute right-5 bottom-5 z-10 ${dark ? "icon-btn-dark" : ""}`}
+          className={`icon-btn absolute right-5 bottom-5 z-10 ${cover ? "bg-nieve/85 backdrop-blur-sm" : ""}`}
           aria-label={`Más sobre ${topic.toLowerCase()}: ${title}`}
           aria-haspopup="dialog"
         >

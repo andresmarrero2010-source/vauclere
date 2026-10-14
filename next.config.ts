@@ -8,6 +8,8 @@ export default function config(phase: string): NextConfig {
   return {
     ...(staticExport && { output: "export", distDir: ".next-export", images: { unoptimized: true } }),
     // Partial prerendering cannot run in export mode; the page uses no cached data.
+    // The dev badge would otherwise appear in the captured product shots.
+    devIndicators: false,
     cacheComponents: !staticExport,
     partialPrefetching: !staticExport,
     // `*.dev.tsx` routes (the product-photo studio) exist only in `next dev`.
