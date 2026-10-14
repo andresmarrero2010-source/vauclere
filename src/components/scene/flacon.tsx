@@ -204,7 +204,7 @@ export function Flacon({
           ref={liquid}
           color={physical ? "#ffffff" : LIQUID_COLORS[colorIndex ?? 0]}
           emissive={physical ? "#000000" : LIQUID_COLORS[colorIndex ?? 0]}
-          emissiveIntensity={physical ? 0 : 0.05}
+          emissiveIntensity={physical ? 0 : 0.35}
           roughness={physical ? 0 : 0.03}
           transmission={1}
           thickness={1.5}
@@ -241,12 +241,13 @@ export function Flacon({
 // [x, z, intensity] for six vertical light strips around the subject.
 const STUDIO_STRIPS = Array.from({ length: 6 }, (_, i) => {
   const a = (i / 6) * Math.PI * 2 + 0.3;
-  return [Math.sin(a) * 5, Math.cos(a) * 5, i % 2 ? 1.6 : 5] as const;
+  return [Math.sin(a) * 5, Math.cos(a) * 5, i % 2 ? 0.7 : 2.4] as const;
 });
 
 /**
- * Dark studio ringed by alternating light strips: each facet reflects a different
+ * Black studio ringed by alternating light strips: each facet reflects a different
  * strip, so neighbouring faces read light/dark and flash as the flacon turns.
+ * Kept soft so the polished black stopper still reads as black on a black page.
  */
 export function Studio() {
   return (
@@ -254,12 +255,12 @@ export function Studio() {
       <ambientLight intensity={0.35} />
       <directionalLight position={[3, 5, 4]} intensity={1.4} />
       <Environment resolution={256} frames={1}>
-        <color attach="background" args={["#1f2626"]} />
+        <color attach="background" args={["#0b0b0d"]} />
         {STUDIO_STRIPS.map(([x, z, intensity], i) => (
           <Lightformer key={i} form="rect" intensity={intensity} position={[x, 1, z]} scale={[1.4, 9, 1]} />
         ))}
-        <Lightformer form="rect" intensity={3} position={[0, 6, 0]} scale={[5, 5, 1]} />
-        <Lightformer form="ring" color="#f6ead9" intensity={6} position={[2.4, 3, 4]} scale={1.1} />
+        <Lightformer form="rect" intensity={1.6} position={[0, 6, 0]} scale={[5, 5, 1]} />
+        <Lightformer form="ring" color="#f6ead9" intensity={3} position={[2.4, 3, 4]} scale={1.1} />
       </Environment>
     </>
   );
