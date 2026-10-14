@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { AppointmentForm } from "@/components/AppointmentForm";
 import { ScentStory } from "@/components/ScentStory";
 import { BottleStage } from "@/components/scene/BottleStage";
@@ -32,7 +33,7 @@ export default function Home() {
         Saltar al contenido
       </a>
 
-      <header className="relative z-20 flex items-center justify-between gap-4 bg-bruma px-5 py-3 sm:px-8 lg:px-12">
+      <header className="relative z-20 flex items-center justify-between gap-4 bg-bruma px-5 py-3 sm:px-8 lg:absolute lg:inset-x-0 lg:top-0 lg:bg-transparent lg:px-12">
         <a href="#contenido" className="font-display py-1.5 text-[1.75rem] leading-none tracking-tight">
           Vauclère
         </a>
@@ -61,7 +62,6 @@ export default function Home() {
         <ScentStory className="relative px-5 sm:px-8 lg:grid lg:grid-cols-12 lg:gap-x-10 lg:px-12">
           {/* Stage first in the DOM so it can stick to the top on small screens */}
           <div
-            data-intro
             data-intro-stage
             className="sticky top-0 z-10 -mx-5 h-[46svh] bg-bruma sm:-mx-8 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:mx-0 lg:h-svh lg:self-start"
           >
@@ -76,22 +76,22 @@ export default function Home() {
             <section
               aria-labelledby="hero-title"
               data-scent="0"
-              className="flex flex-col justify-center pt-6 pb-20 lg:min-h-[calc(100svh-4.25rem)] lg:pt-0 lg:pb-24"
+              className="flex flex-col justify-center pt-6 pb-20 lg:min-h-svh lg:pt-24 lg:pb-24"
             >
               <h1 id="hero-title" className="t-display max-w-[11ch]">
-                {["La piedra", "también tiene", "perfume."].map((line) => (
+                {["La piedra", "también tiene", "perfume."].map((line, i) => (
                   <span key={line} className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
-                    <span data-intro data-intro-line className="block">
+                    <span data-intro-line className="block" style={{ "--i": i } as CSSProperties}>
                       {line}
                     </span>
                   </span>
                 ))}
               </h1>
-              <p data-intro data-intro-fade className="t-lede mt-8 max-w-[42ch] text-liquen">
+              <p data-intro-fade className="t-lede mt-8 max-w-[42ch] text-liquen">
                 En Vauclère, en Grasse, componemos perfumes a partir de minerales: sal de la Camarga, esquisto
                 de los Alpes, tiza de Champaña. Tres fragancias, cada una en un frasco de cristal tallado a mano.
               </p>
-              <div data-intro data-intro-fade className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+              <div data-intro-fade style={{ "--i": 1 } as CSSProperties} className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
                 <a href="#perfumes" className="facet inline-flex min-h-12 items-center px-7 text-craie">
                   Ver los tres perfumes
                 </a>

@@ -86,11 +86,10 @@ test.describe("Reduced motion", () => {
 
   test("content is visible immediately and intro is not hidden", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("html")).toHaveClass(/motion-reduce/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    const hidden = await page.locator("[data-intro]").evaluateAll((els) =>
-      els.filter((el) => getComputedStyle(el).visibility === "hidden").length,
-    );
-    expect(hidden).toBe(0);
+    const animated = await page
+      .locator("[data-intro-line], [data-intro-fade], [data-intro-stage]")
+      .evaluateAll((els) => els.filter((el) => getComputedStyle(el).animationName !== "none").length);
+    expect(animated).toBe(0);
   });
 });

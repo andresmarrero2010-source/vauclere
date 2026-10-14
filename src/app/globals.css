@@ -142,16 +142,38 @@ body {
 }
 
 /*
-  Intro choreography: when motion is allowed, intro elements start hidden and
-  GSAP reveals them. The fallback animation guarantees visibility if JS fails.
+  Intro choreography: the page's single orchestrated moment. Pure CSS so it starts
+  on first paint (no wait for hydration, so it does not delay LCP) and never
+  leaves content hidden if JavaScript fails. Skipped entirely with reduced motion.
 */
-.motion-ok [data-intro] {
-  visibility: hidden;
-  animation: intro-failsafe 0s linear 2.5s forwards;
+@media (prefers-reduced-motion: no-preference) {
+  [data-intro-line] {
+    animation: intro-rise 1.1s cubic-bezier(0.2, 0.75, 0.1, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  [data-intro-fade] {
+    animation: intro-fade 0.8s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+    animation-delay: calc(450ms + var(--i, 0) * 80ms);
+  }
+  [data-intro-stage] {
+    animation: intro-stage 1.4s cubic-bezier(0.25, 0.8, 0.25, 1) 100ms both;
+  }
 }
-@keyframes intro-failsafe {
-  to {
-    visibility: visible;
+@keyframes intro-rise {
+  from {
+    transform: translateY(108%);
+  }
+}
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes intro-stage {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
   }
 }
 
@@ -160,6 +182,8 @@ body {
   position: absolute;
   width: 1px;
   height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;

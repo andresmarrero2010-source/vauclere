@@ -43,9 +43,6 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-// Runs before first paint: lets CSS hide intro elements only when motion is allowed.
-const motionScript = `try{document.documentElement.classList.add(matchMedia('(prefers-reduced-motion: no-preference)').matches?'motion-ok':'motion-reduce')}catch(e){}`;
-
 const organizationLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -57,9 +54,8 @@ const organizationLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" suppressHydrationWarning className={`${marcellus.variable} ${hanken.variable} antialiased`}>
+    <html lang="es" className={`${marcellus.variable} ${hanken.variable} antialiased`}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: motionScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }}

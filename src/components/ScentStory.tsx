@@ -9,8 +9,8 @@ import { sceneState, setActiveFragrance } from "@/lib/scene-state";
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 /**
- * Wraps the hero and the three fragrances. Owns the page's single intro
- * sequence and tells the 3D scene which fragrance is being read.
+ * Wraps the hero and the three fragrances and tells the 3D scene which
+ * fragrance is being read and how far the reader has scrolled.
  */
 export function ScentStory({ children, className }: { children: ReactNode; className?: string }) {
   const root = useRef<HTMLDivElement>(null);
@@ -40,24 +40,6 @@ export function ScentStory({ children, className }: { children: ReactNode; class
           },
         });
 
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-        tl.fromTo(
-          "[data-intro-line]",
-          { yPercent: 108, autoAlpha: 1 },
-          { yPercent: 0, duration: 1.15, stagger: 0.1 },
-        )
-          .fromTo(
-            "[data-intro-fade]",
-            { autoAlpha: 0, y: 14 },
-            { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.08 },
-            "-=0.7",
-          )
-          .fromTo(
-            "[data-intro-stage]",
-            { autoAlpha: 0, scale: 0.97 },
-            { autoAlpha: 1, scale: 1, duration: 1.5, ease: "power2.out" },
-            0.1,
-          );
         return () => {
           sceneState.progress = 0;
         };
