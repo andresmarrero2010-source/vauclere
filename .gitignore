@@ -44,3 +44,5 @@ next-env.d.ts
 /.qa
 /.qa-backups
 /.qa-server.log
+/artifact
+/.next-export

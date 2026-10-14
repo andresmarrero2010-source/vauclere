@@ -50,6 +50,10 @@ npm run render:flacons            # todas
 npm run render:flacons tapon trio # solo algunas
 ```
 
+## Publicar como Artifact de Claude
+
+`STATIC_EXPORT=1 npm run export:artifact` genera una copia estática en `artifact/`, adaptada al visor de Artifacts: rutas calculadas en el navegador, fuentes incrustadas y recursos bajo `site/_next/`. Esa carpeta es la que se publica.
+
 ## Decisiones de diseño
 
 - **Paleta mineral** (bruma, pizarra, granate) en lugar del clásico negro y dorado.

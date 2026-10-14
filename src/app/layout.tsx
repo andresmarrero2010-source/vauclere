@@ -55,13 +55,15 @@ const organizationLd = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${marcellus.variable} ${hanken.variable} antialiased`}>
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }}
-        />
-      </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/*
+          Structured data lives in <body>, not an explicit <head>: an explicit head child
+          must hydrate in place, which breaks when the page is embedded in another
+          document (as the published Artifact is). Search engines read it from either.
+        */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }} />
+      </body>
     </html>
   );
 }
