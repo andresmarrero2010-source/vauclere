@@ -1,26 +1,166 @@
 @import "tailwindcss";
 
+/*
+  Vauclère: mineral palette.
+  Bruma (limestone mist) is the page; Ardoise (slate) carries text;
+  Granate is used sparingly for the single action that matters.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bruma: #d8ddd9;
+  --craie: #eceee9;
+  --ardoise: #1c2627;
+  --liquen: #48564b;
+  --veta: #a3ada6;
+  --granate: #7a2333;
+  --granate-hondo: #5e1a27;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bruma: var(--bruma);
+  --color-craie: var(--craie);
+  --color-ardoise: var(--ardoise);
+  --color-liquen: var(--liquen);
+  --color-veta: var(--veta);
+  --color-granate: var(--granate);
+  --color-granate-hondo: var(--granate-hondo);
+  --font-display: var(--font-marcellus), "Times New Roman", serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bruma);
+  color: var(--ardoise);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--ardoise);
+  color: var(--craie);
+}
+
+:focus-visible {
+  outline: 2px solid var(--granate);
+  outline-offset: 3px;
+}
+
+/* Typographic scale (perfect fourth, 1.333) */
+.t-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 1.6rem + 5.2vw, 6.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+.t-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 1.5rem + 3.4vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+.t-heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  line-height: 1.1;
+}
+.t-lede {
+  font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  line-height: 1.55;
+}
+.t-small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/*
+  Faceted button: corners are cut like the octagonal flacon.
+  Built from four gradients (not clip-path) so the focus outline stays visible.
+*/
+.facet {
+  --facet: 9px;
+  --facet-bg: var(--ardoise);
+  background:
+    linear-gradient(135deg, transparent var(--facet), var(--facet-bg) 0) top left,
+    linear-gradient(225deg, transparent var(--facet), var(--facet-bg) 0) top right,
+    linear-gradient(315deg, transparent var(--facet), var(--facet-bg) 0) bottom right,
+    linear-gradient(45deg, transparent var(--facet), var(--facet-bg) 0) bottom left;
+  background-size: 51% 51%;
+  background-repeat: no-repeat;
+  transition:
+    --facet-bg 160ms ease-out,
+    transform 120ms ease-out;
+}
+.facet:active {
+  transform: scale(0.98);
+}
+@media (hover: hover) and (pointer: fine) {
+  .facet:hover {
+    --facet-bg: var(--granate);
+  }
+}
+.facet-accent {
+  --facet-bg: var(--granate);
+}
+@media (hover: hover) and (pointer: fine) {
+  .facet-accent:hover {
+    --facet-bg: var(--granate-hondo);
+  }
+}
+
+@property --facet-bg {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #1c2627;
+}
+
+.link-quiet {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--veta);
+  transition: text-decoration-color 160ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .link-quiet:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/*
+  Intro choreography: when motion is allowed, intro elements start hidden and
+  GSAP reveals them. The fallback animation guarantees visibility if JS fails.
+*/
+.motion-ok [data-intro] {
+  visibility: hidden;
+  animation: intro-failsafe 0s linear 2.5s forwards;
+}
+@keyframes intro-failsafe {
+  to {
+    visibility: visible;
+  }
+}
+
+/* Visually hidden but available to assistive tech */
+.sr-only-focusable:not(:focus):not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
