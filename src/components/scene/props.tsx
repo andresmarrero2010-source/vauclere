@@ -65,8 +65,8 @@ export function Backdrop({ camera, planeZ = -9 }: { camera: ShotCamera; planeZ?:
   return (
     <mesh position={center}>
       <planeGeometry args={[width, height]} />
-      {/* Tone-mapped like everything else, so it reads the same seen directly or through glass */}
-      <meshBasicMaterial map={map} color={[1.06, 1.05, 1.04]} />
+      {/* Emissive picture: lit the same way by the rasteriser and the path tracer */}
+      <meshStandardMaterial color="#000000" emissive="#ffffff" emissiveMap={map} emissiveIntensity={1.05} />
     </mesh>
   );
 }
@@ -112,7 +112,7 @@ export function SaltCrystals({ center = [0, 0, 0], count = 26, spread = 1.4, see
     <group>
       {items.map((it, i) => (
         <mesh key={i} geometry={geo} position={it.position} rotation={it.rotation} scale={it.scale}>
-          <meshPhysicalMaterial color="#eef0ee" roughness={0.18} transmission={0.35} thickness={0.1} ior={1.54} flatShading />
+          <meshPhysicalMaterial color="#ffffff" roughness={0.12} transmission={0.5} thickness={0.1} ior={1.54} flatShading />
         </mesh>
       ))}
     </group>
@@ -232,11 +232,11 @@ export function Ribbon({ points, width = 0.26, color = "#cdaa82" }: { points: Ve
   );
 }
 
-/** The Vauclère presentation box with a gold-foil wordmark on its front. */
+/** The black Vauclère presentation box with a gold-foil wordmark on its front. */
 export function GiftBox({ position = [0, 0, 0], rotationY = -0.5, fonts }: { position?: Vec3; rotationY?: number; fonts: LabelFonts }) {
   const { display, sans } = fonts;
   const front = useDisposable(useMemo(() => makeBoxTexture({ display, sans }), [display, sans]));
-  const paper = <meshStandardMaterial color="#e3ddd1" roughness={0.7} />;
+  const paper = <meshStandardMaterial color="#0f0f11" roughness={0.55} />;
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <mesh position={[0, 0.65, 0]}>
@@ -246,12 +246,12 @@ export function GiftBox({ position = [0, 0, 0], rotationY = -0.5, fonts }: { pos
       </mesh>
       <mesh position={[0, 0.65, 0.626]}>
         <planeGeometry args={[1.9, 1.3]} />
-        <meshStandardMaterial map={front} roughness={0.55} metalness={0.05} />
+        <meshStandardMaterial map={front} roughness={0.45} metalness={0.1} />
       </mesh>
       {/* Lid seam */}
       <mesh position={[0, 1.05, 0.628]}>
         <planeGeometry args={[1.9, 0.012]} />
-        <meshBasicMaterial color="#cfc6b6" />
+        <meshBasicMaterial color="#2a2a2c" />
       </mesh>
     </group>
   );

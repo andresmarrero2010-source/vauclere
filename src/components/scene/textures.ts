@@ -69,7 +69,7 @@ export function makeMarbleTexture(seed = 7, size = 2048) {
 
 export type LabelFonts = { display: string; sans: string };
 
-/** Cream paper label with gold rule, wordmark and fragrance name. */
+/** Black paper label with gold-foil rules and type, ivory fragrance name. */
 export function makeLabelTexture(f: Pick<Fragrance, "name">, fonts: LabelFonts) {
   const w = 600;
   const h = 860;
@@ -77,34 +77,40 @@ export function makeLabelTexture(f: Pick<Fragrance, "name">, fonts: LabelFonts) 
   c.width = w;
   c.height = h;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#f4efe4";
+  g.fillStyle = "#0b0b0d";
   g.fillRect(0, 0, w, h);
   // Fine paper grain
   const r = rng(3);
   for (let i = 0; i < 9000; i++) {
-    g.fillStyle = `rgba(120, 100, 70, ${r() * 0.05})`;
+    g.fillStyle = `rgba(255, 245, 225, ${r() * 0.035})`;
     g.fillRect(r() * w, r() * h, 1.2, 1.2);
   }
+  const gold = (y0: number, y1: number) => {
+    const grad = g.createLinearGradient(0, y0, 0, y1);
+    grad.addColorStop(0, "#e2c88d");
+    grad.addColorStop(0.5, "#c6a667");
+    grad.addColorStop(1, "#9c7f45");
+    return grad;
+  };
   // Gold double rule
-  g.strokeStyle = "#b08d4f";
+  g.strokeStyle = gold(0, h);
   g.lineWidth = 3;
   g.strokeRect(22, 22, w - 44, h - 44);
   g.lineWidth = 1.2;
   g.strokeRect(34, 34, w - 68, h - 68);
 
-  g.fillStyle = "#1c2627";
   g.textAlign = "center";
   g.textBaseline = "alphabetic";
-  const spaced = (text: string, y: number, font: string, spacing: number, color = "#1c2627") => {
+  const spaced = (text: string, y: number, font: string, spacing: number, color: string | CanvasGradient) => {
     g.font = font;
     g.fillStyle = color;
     (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${spacing}px`;
     g.fillText(text, w / 2 + spacing / 2, y);
   };
-  spaced("VAUCLÈRE", 190, `400 64px ${fonts.display}`, 10);
-  spaced("GRASSE", 240, `500 22px ${fonts.sans}`, 8, "#6b6455");
+  spaced("VAUCLÈRE", 190, `400 64px ${fonts.display}`, 10, gold(140, 200));
+  spaced("GRASSE", 240, `500 22px ${fonts.sans}`, 8, "#a8915f");
   // Small gold octagon mark
-  g.strokeStyle = "#b08d4f";
+  g.strokeStyle = "#c6a667";
   g.lineWidth = 2;
   g.beginPath();
   for (let i = 0; i < 8; i++) {
@@ -117,7 +123,7 @@ export function makeLabelTexture(f: Pick<Fragrance, "name">, fonts: LabelFonts) 
   g.closePath();
   g.stroke();
 
-  spaced("EAU DE PARFUM", 420, `500 24px ${fonts.sans}`, 6, "#3b4440");
+  spaced("EAU DE PARFUM", 420, `500 24px ${fonts.sans}`, 6, "#c6a667");
   // Fragrance name, sized to fit
   let size = 66;
   g.font = `400 ${size}px ${fonts.display}`;
@@ -125,15 +131,15 @@ export function makeLabelTexture(f: Pick<Fragrance, "name">, fonts: LabelFonts) 
     size -= 2;
     g.font = `400 ${size}px ${fonts.display}`;
   }
-  spaced(f.name, 520, `400 ${size}px ${fonts.display}`, 1);
-  g.fillStyle = "#b08d4f";
+  spaced(f.name, 520, `400 ${size}px ${fonts.display}`, 1, "#f7f5f0");
+  g.fillStyle = "#c6a667";
   g.fillRect(w / 2 - 40, 568, 80, 2);
-  spaced("VAPORISATEUR NATURAL SPRAY", 700, `500 16px ${fonts.sans}`, 4, "#6b6455");
-  spaced("100 ml", 760, `500 22px ${fonts.sans}`, 3, "#3b4440");
+  spaced("VAPORISATEUR NATURAL SPRAY", 700, `500 16px ${fonts.sans}`, 4, "#a8915f");
+  spaced("100 ml", 760, `500 22px ${fonts.sans}`, 3, "#c6a667");
   return toTexture(c);
 }
 
-/** Front of the Vauclère box: chalk paper with a gold-foil wordmark. */
+/** Front of the Vauclère box: black paper with a gold-foil wordmark. */
 export function makeBoxTexture(fonts: LabelFonts) {
   const w = 1024;
   const h = 700;
@@ -142,19 +148,19 @@ export function makeBoxTexture(fonts: LabelFonts) {
   c.height = h;
   const g = c.getContext("2d")!;
   const grad = g.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, "#e9e4d9");
-  grad.addColorStop(1, "#ddd6c8");
+  grad.addColorStop(0, "#151517");
+  grad.addColorStop(1, "#0b0b0d");
   g.fillStyle = grad;
   g.fillRect(0, 0, w, h);
   const r = rng(5);
   for (let i = 0; i < 14000; i++) {
-    g.fillStyle = `rgba(90, 80, 60, ${r() * 0.04})`;
+    g.fillStyle = `rgba(255, 240, 210, ${r() * 0.03})`;
     g.fillRect(r() * w, r() * h, 1.5, 1.5);
   }
   const foil = g.createLinearGradient(0, h * 0.4, 0, h * 0.6);
-  foil.addColorStop(0, "#d9bd7f");
-  foil.addColorStop(0.5, "#a9843f");
-  foil.addColorStop(1, "#cfb06e");
+  foil.addColorStop(0, "#e2c88d");
+  foil.addColorStop(0.5, "#c6a667");
+  foil.addColorStop(1, "#9c7f45");
   g.fillStyle = foil;
   g.textAlign = "center";
   (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "26px";
@@ -219,4 +225,58 @@ export function makeInteriorTexture(seed = 2, w = 2048, h = 1152) {
   g.drawImage(c, 0, 0);
   g.filter = "none";
   return toTexture(c);
+}
+
+/**
+ * Equirectangular HDR studio for the path tracer: a large warm window on the left
+ * (the key light), soft ceiling bounce, ivory walls, and black flags behind the set
+ * that the glass facets reflect as crisp dark edges.
+ */
+export function makeStudioEnvironment(w = 1024, h = 512) {
+  const data = new Float32Array(w * h * 4);
+  const smooth = (e0: number, e1: number, x: number) => {
+    const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+  for (let y = 0; y < h; y++) {
+    const theta = ((y + 0.5) / h - 0.5) * Math.PI; // elevation
+    for (let x = 0; x < w; x++) {
+      const phi = ((x + 0.5) / w - 0.5) * Math.PI * 2;
+      const dx = Math.cos(theta) * Math.cos(phi);
+      const dy = Math.sin(theta);
+      const dz = Math.cos(theta) * Math.sin(phi);
+      // Base: warm ivory room, darker towards the floor
+      let rr = 0.42 + 0.12 * dy;
+      let gg = 0.39 + 0.11 * dy;
+      let bb = 0.34 + 0.1 * dy;
+      // Ceiling bounce
+      const ceil = smooth(0.55, 0.9, dy) * 1.1;
+      rr += ceil;
+      gg += ceil;
+      bb += ceil * 0.95;
+      // Window: left side (-x), slightly in front, from table height up
+      const win = smooth(0.55, 0.75, -dx) * smooth(-0.05, 0.08, dy) * smooth(-0.85, -0.6, -dy) * smooth(-0.6, -0.2, dz + 0.4);
+      rr += win * 9.0;
+      gg += win * 8.4;
+      bb += win * 7.4;
+      // Black flags behind the set, left and right
+      const flagL = smooth(0.25, 0.4, -dz) * smooth(0.15, 0.3, -dx) * smooth(0.0, 0.2, 0.75 - Math.abs(dy));
+      const flagR = smooth(0.25, 0.4, -dz) * smooth(0.15, 0.3, dx) * smooth(0.0, 0.2, 0.75 - Math.abs(dy));
+      const dark = 1 - Math.max(flagL, flagR) * 0.95;
+      // Soft fill card on the right, in front
+      const fill = smooth(0.6, 0.8, dx) * smooth(0.2, 0.5, dz) * smooth(-0.2, 0.1, dy) * smooth(-0.7, -0.4, -dy);
+      const i = (y * w + x) * 4;
+      data[i] = rr * dark + fill * 1.6;
+      data[i + 1] = gg * dark + fill * 1.6;
+      data[i + 2] = bb * dark + fill * 1.55;
+      data[i + 3] = 1;
+    }
+  }
+  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.FloatType);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.LinearSRGBColorSpace;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
 }

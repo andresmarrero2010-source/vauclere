@@ -30,7 +30,7 @@ function validate(data: FormData): Errors {
 }
 
 const fieldClass =
-  "mt-2 block min-h-12 w-full border border-veta bg-craie px-4 py-3 text-base text-ardoise placeholder:text-liquen/70 aria-[invalid=true]:border-granate";
+  "mt-2 block min-h-12 w-full border border-muted/70 bg-paper px-4 py-3 text-base text-ink placeholder:text-muted/70 aria-[invalid=true]:border-danger";
 
 export function AppointmentForm() {
   const id = useId();
@@ -63,13 +63,13 @@ export function AppointmentForm() {
 
   if (sentTo) {
     return (
-      <div ref={statusRef} tabIndex={-1} role="status" className="bg-craie p-6 outline-none sm:p-10">
+      <div ref={statusRef} tabIndex={-1} role="status" className="bg-paper p-6 outline-none sm:p-10">
         <h3 className="t-heading">Cita solicitada</h3>
-        <p className="mt-4 max-w-[46ch] text-liquen">
-          Te escribiremos a <strong className="font-medium text-ardoise break-all">{sentTo}</strong> en las
+        <p className="mt-4 max-w-[46ch] text-muted">
+          Te escribiremos a <strong className="font-medium text-ink break-all">{sentTo}</strong> en las
           próximas 48 horas para confirmar la hora.
         </p>
-        <button type="button" onClick={reset} className="link-quiet mt-8 min-h-11 text-ardoise">
+        <button type="button" onClick={reset} className="link-quiet mt-8 min-h-11 text-ink">
           Pedir otra cita
         </button>
       </div>
@@ -79,13 +79,13 @@ export function AppointmentForm() {
   const describedBy = (f: Field) => (errors[f] ? `${id}-${f}-error` : undefined);
   const errorText = (f: Field) =>
     errors[f] ? (
-      <p id={`${id}-${f}-error`} className="mt-2 text-sm text-granate">
+      <p id={`${id}-${f}-error`} className="mt-2 text-sm text-danger">
         {errors[f]}
       </p>
     ) : null;
 
   return (
-    <form ref={formRef} noValidate onSubmit={onSubmit} className="bg-craie p-6 sm:p-10" aria-label="Pedir cita">
+    <form ref={formRef} noValidate onSubmit={onSubmit} className="bg-paper p-6 sm:p-10" aria-label="Pedir cita">
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor={`${id}-name`}>Nombre</label>
@@ -146,14 +146,14 @@ export function AppointmentForm() {
         </div>
         <div className="sm:col-span-2">
           <label htmlFor={`${id}-notes`}>
-            Algo que debamos saber <span className="text-liquen">(opcional)</span>
+            Algo que debamos saber <span className="text-muted">(opcional)</span>
           </label>
           <textarea id={`${id}-notes`} name="notes" rows={3} className={`${fieldClass} resize-y`} />
         </div>
       </div>
       <button
         type="submit"
-        className="facet facet-accent mt-8 inline-flex min-h-12 items-center px-8 text-base text-craie"
+        className="facet facet-accent mt-8 inline-flex min-h-12 items-center px-8 text-base"
       >
         Pedir cita
       </button>

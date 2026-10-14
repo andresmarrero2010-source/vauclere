@@ -1,31 +1,46 @@
 @import "tailwindcss";
 
 /*
-  Vauclère: mineral palette.
-  Craie (chalk) is the page, Bruma (limestone mist) marks alternate sections,
-  Nieve is the card surface (product shots are rendered on this exact colour),
-  Ardoise (slate) carries text and dark panels, Granate is the single accent.
+  Vauclère: black, gold and white.
+  Palette: Negro #0B0B0D, Dorado #C6A667, Blanco #F7F5F0, Carbón #343434.
+  Components use semantic tokens; `.theme-dark` re-maps them so a section turns
+  black-and-gold without changing its markup.
 */
 :root {
-  --nieve: #f5f6f3;
-  --bruma: #d8ddd9;
-  --craie: #eceee9;
-  --ardoise: #1c2627;
-  --liquen: #48564b;
-  --veta: #a3ada6;
-  --granate: #7a2333;
-  --granate-hondo: #5e1a27;
+  --paper: #f7f5f0; /* page */
+  --surface: #eeebe3; /* cards and panels on paper */
+  --ink: #0b0b0d; /* text, primary buttons */
+  --ink-hover: #343434;
+  --muted: #343434; /* secondary text */
+  --line: #d6d0c3; /* hairlines */
+  --gold: #c6a667; /* accent: rules, highlights, accent buttons */
+  --gold-hover: #b39253;
+  --on-gold: #0b0b0d; /* text on gold, in every theme */
+  --danger: #9b2c2c; /* form errors only */
+}
+
+.theme-dark {
+  --paper: #0b0b0d;
+  --surface: #161618;
+  --ink: #f7f5f0;
+  --ink-hover: #ddd7cb;
+  --muted: #b8b2a6;
+  --line: #2e2d2b;
+  --danger: #e59a9a;
+  background-color: var(--paper);
+  color: var(--ink);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-nieve: var(--nieve);
-  --color-bruma: var(--bruma);
-  --color-craie: var(--craie);
-  --color-ardoise: var(--ardoise);
-  --color-liquen: var(--liquen);
-  --color-veta: var(--veta);
-  --color-granate: var(--granate);
-  --color-granate-hondo: var(--granate-hondo);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-gold: var(--gold);
+  --color-on-gold: var(--on-gold);
+  --color-danger: var(--danger);
   --font-display: var(--font-marcellus), "Times New Roman", serif;
   --font-sans: var(--font-hanken), system-ui, sans-serif;
 }
@@ -42,8 +57,8 @@ html {
 }
 
 body {
-  background: var(--craie);
-  color: var(--ardoise);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-sans);
   font-size: 1.0625rem;
   line-height: 1.6;
@@ -51,12 +66,12 @@ body {
 }
 
 ::selection {
-  background: var(--ardoise);
-  color: var(--craie);
+  background: var(--gold);
+  color: var(--on-gold);
 }
 
 :focus-visible {
-  outline: 2px solid var(--granate);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
@@ -96,7 +111,7 @@ body {
 */
 .facet {
   --facet: 9px;
-  --facet-bg: var(--ardoise);
+  --facet-bg: var(--ink);
   background:
     linear-gradient(135deg, transparent var(--facet), var(--facet-bg) 0) top left,
     linear-gradient(225deg, transparent var(--facet), var(--facet-bg) 0) top right,
@@ -113,29 +128,30 @@ body {
 }
 @media (hover: hover) and (pointer: fine) {
   .facet:hover {
-    --facet-bg: var(--granate);
+    --facet-bg: var(--ink-hover);
   }
 }
 .facet-accent {
-  --facet-bg: var(--granate);
+  --facet-bg: var(--gold);
+  color: var(--on-gold);
 }
 @media (hover: hover) and (pointer: fine) {
   .facet-accent:hover {
-    --facet-bg: var(--granate-hondo);
+    --facet-bg: var(--gold-hover);
   }
 }
 
 @property --facet-bg {
   syntax: "<color>";
   inherits: false;
-  initial-value: #1c2627;
+  initial-value: #0b0b0d;
 }
 
 .link-quiet {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
-  text-decoration-color: var(--veta);
+  text-decoration-color: var(--gold);
   transition: text-decoration-color 160ms ease-out;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -245,8 +261,8 @@ body {
   width: 44px;
   height: 44px;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--ardoise) 8%, transparent);
-  color: var(--ardoise);
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+  color: var(--ink);
   transition:
     background-color 160ms ease-out,
     transform 120ms ease-out,
@@ -261,16 +277,16 @@ body {
 }
 @media (hover: hover) and (pointer: fine) {
   .icon-btn:not(:disabled):hover {
-    background: color-mix(in oklab, var(--ardoise) 16%, transparent);
+    background: color-mix(in oklab, var(--ink) 16%, transparent);
   }
 }
 .icon-btn-dark {
-  background: color-mix(in oklab, var(--craie) 14%, transparent);
-  color: var(--craie);
+  background: color-mix(in oklab, var(--paper) 14%, transparent);
+  color: var(--paper);
 }
 @media (hover: hover) and (pointer: fine) {
   .icon-btn-dark:not(:disabled):hover {
-    background: color-mix(in oklab, var(--craie) 24%, transparent);
+    background: color-mix(in oklab, var(--paper) 24%, transparent);
   }
 }
 
@@ -284,11 +300,11 @@ dialog.story-dialog {
   margin: auto;
   padding: 0;
   border: 0;
-  background: var(--nieve);
-  color: var(--ardoise);
+  background: var(--surface);
+  color: var(--ink);
 }
 dialog.story-dialog::backdrop {
-  background: color-mix(in oklab, var(--ardoise) 55%, transparent);
+  background: color-mix(in oklab, var(--ink) 55%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   dialog.story-dialog[open] {

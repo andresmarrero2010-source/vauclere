@@ -40,12 +40,12 @@ export function MineralAccordion() {
   }
 
   return (
-    <div className="cut grid overflow-hidden bg-nieve lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div className="cut grid overflow-hidden bg-surface lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <div className="order-2 px-6 pt-2 pb-8 sm:px-10 lg:order-1 lg:py-12">
         {fragrances.map((f, i) => {
           const isOpen = open === i;
           return (
-            <div key={f.slug} id={f.slug} className="scroll-mt-28 border-b border-veta/70 last:border-b-0">
+            <div key={f.slug} id={f.slug} className="scroll-mt-28 border-b border-line last:border-b-0">
               <h3>
                 <button
                   type="button"
@@ -61,7 +61,7 @@ export function MineralAccordion() {
                   </span>
                   <ChevronIcon
                     direction="down"
-                    className={`h-4 w-4 shrink-0 text-liquen transition-transform duration-300 ${isOpen ? "-scale-y-100" : ""}`}
+                    className={`h-4 w-4 shrink-0 text-muted transition-transform duration-300 ${isOpen ? "-scale-y-100" : ""}`}
                   />
                 </button>
               </h3>
@@ -76,17 +76,17 @@ export function MineralAccordion() {
                 <div>
                   <div className="pb-7 pl-7">
                     <p className="t-lede max-w-[34ch]">{f.line}</p>
-                    <p className="mt-4 max-w-[46ch] text-liquen">{f.description}</p>
+                    <p className="mt-4 max-w-[46ch] text-muted">{f.description}</p>
                     <dl className="mt-6 grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-2 text-[0.9375rem]">
-                      <dt className="text-liquen">Mineral</dt>
+                      <dt className="text-muted">Mineral</dt>
                       <dd>
                         {f.mineral}, {f.origin}
                       </dd>
-                      <dt className="text-liquen">Salida</dt>
+                      <dt className="text-muted">Salida</dt>
                       <dd>{f.notes.top}</dd>
-                      <dt className="text-liquen">Corazón</dt>
+                      <dt className="text-muted">Corazón</dt>
                       <dd>{f.notes.heart}</dd>
-                      <dt className="text-liquen">Fondo</dt>
+                      <dt className="text-muted">Fondo</dt>
                       <dd>{f.notes.base}</dd>
                     </dl>
                     <BookLink scent={f.slug} className="link-quiet mt-6 inline-flex min-h-11 items-center">
@@ -101,10 +101,10 @@ export function MineralAccordion() {
       </div>
       <div className="relative order-1 h-[min(110vw,520px)] lg:order-2 lg:h-auto lg:min-h-[640px]">
         <ViewerStage
-          backdrop="#f5f6f3"
+          backdrop="#161618"
           label="Frasco de Vauclère en 3D. Arrástralo o usa las flechas izquierda y derecha para girarlo."
         />
-        <p className="pointer-events-none absolute inset-x-0 bottom-5 text-center text-sm text-liquen" aria-hidden="true">
+        <p className="pointer-events-none absolute inset-x-0 bottom-5 text-center text-sm text-muted" aria-hidden="true">
           Arrastra para girar el frasco
         </p>
       </div>

@@ -52,7 +52,7 @@ function ChapterLink({ href, icon, label, note }: { href: string; icon: ReactNod
       <a href={href} className="flex w-24 flex-col items-center gap-2 py-1 text-center text-sm">
         {icon}
         <span>{label}</span>
-        {note && <span className="-mt-1 text-xs text-granate">{note}</span>}
+        {note && <span className="-mt-1 bg-gold px-1.5 text-xs text-on-gold">{note}</span>}
       </a>
     </li>
   );
@@ -61,11 +61,11 @@ function ChapterLink({ href, icon, label, note }: { href: string; icon: ReactNod
 export default function Home() {
   return (
     <>
-      <a href="#contenido" className="sr-only-focusable fixed top-3 left-3 z-50 bg-ardoise px-4 py-3 text-craie">
+      <a href="#contenido" className="sr-only-focusable fixed top-3 left-3 z-50 bg-ink px-4 py-3 text-paper">
         Saltar al contenido
       </a>
 
-      <header className="bg-craie">
+      <header className="theme-dark">
         <div className="wrap flex items-center justify-between gap-4 py-1">
           <a href="#contenido" className="font-display py-2.5 text-2xl leading-none tracking-tight">
             Vauclère
@@ -93,7 +93,7 @@ export default function Home() {
       </header>
 
       {/* Local navigation: sticks while the global header scrolls away */}
-      <div className="sticky top-0 z-40 border-b border-veta/60 bg-craie/85 backdrop-blur-md backdrop-saturate-150">
+      <div className="theme-dark sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md backdrop-saturate-150">
         <div className="wrap flex h-14 items-center justify-between gap-4">
           <p className="font-display text-xl">Perfumes</p>
           <nav aria-label="Secciones de perfumes" className="flex items-center gap-6">
@@ -114,7 +114,7 @@ export default function Home() {
                 </a>
               </li>
             </ul>
-            <BookLink className="facet facet-accent inline-flex min-h-9 items-center px-4 text-sm text-craie">
+            <BookLink className="facet facet-accent inline-flex min-h-9 items-center px-4 text-sm">
               Pedir cita
             </BookLink>
           </nav>
@@ -123,7 +123,7 @@ export default function Home() {
 
       <main id="contenido" tabIndex={-1} className="outline-none">
         {/* Chapter navigation: one icon per product */}
-        <nav aria-label="Productos" className="bg-nieve">
+        <nav aria-label="Productos" className="bg-surface">
           <ul className="bleed-track flex gap-2 overflow-x-auto py-5 sm:justify-center">
             {fragrances.map((f) => (
               <ChapterLink
@@ -150,7 +150,7 @@ export default function Home() {
                 </span>
               </span>
             </h1>
-            <p data-intro-fade className="t-heading mx-auto mt-4 max-w-[22ch] text-liquen">
+            <p data-intro-fade className="t-heading mx-auto mt-4 max-w-[22ch] text-muted">
               La piedra también tiene perfume.
             </p>
           </div>
@@ -170,15 +170,15 @@ export default function Home() {
         <section aria-label="Destacados" className="pt-14 pb-20 sm:pt-20 sm:pb-28">
           <Carousel label="Destacados" gapClass="gap-4">
             <li className="w-[min(88vw,1120px)] shrink-0 snap-start">
-              <article className="cut grid h-full overflow-hidden bg-nieve md:grid-cols-2">
+              <article className="theme-dark cut grid h-full overflow-hidden md:grid-cols-2">
                 <div className="self-center p-8 sm:p-12">
-                  <p className="text-granate">Nuevo</p>
+                  <p className="inline-block bg-gold px-2 py-0.5 text-sm text-on-gold">Nuevo</p>
                   <h2 className="t-title mt-2">Iris de craie</h2>
-                  <p className="t-lede mt-4 max-w-[30ch] text-liquen">{fragrances[2].line}</p>
+                  <p className="t-lede mt-4 max-w-[30ch] text-muted">{fragrances[2].line}</p>
                   <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                     <a
                       href="#iris-de-craie"
-                      className="facet inline-flex min-h-11 items-center px-6 text-craie"
+                      className="facet inline-flex min-h-11 items-center px-6 text-paper"
                     >
                       Verlo de cerca
                     </a>
@@ -197,14 +197,14 @@ export default function Home() {
               </article>
             </li>
             <li className="w-[min(88vw,1120px)] shrink-0 snap-start">
-              <article className="cut grid h-full overflow-hidden bg-nieve md:grid-cols-2">
+              <article className="cut grid h-full overflow-hidden bg-surface md:grid-cols-2">
                 <div className="self-center p-8 sm:p-12">
                   <h2 className="t-title">{coffret.name}</h2>
-                  <p className="t-lede mt-4 max-w-[30ch] text-liquen">{coffret.line}</p>
+                  <p className="t-lede mt-4 max-w-[30ch] text-muted">{coffret.line}</p>
                   <p className="mt-4">
                     {coffret.contents}, {coffret.price}
                   </p>
-                  <BookLink scent="coffret" className="facet mt-8 inline-flex min-h-11 items-center px-6 text-craie">
+                  <BookLink scent="coffret" className="facet mt-8 inline-flex min-h-11 items-center px-6 text-paper">
                     Reservarlo para tu cita
                   </BookLink>
                 </div>
@@ -221,7 +221,7 @@ export default function Home() {
         </section>
 
         {/* Collection */}
-        <section id="coleccion" aria-labelledby="coleccion-title" className="scroll-mt-14 bg-bruma py-20 sm:py-28">
+        <section id="coleccion" aria-labelledby="coleccion-title" className="theme-dark scroll-mt-14 py-20 sm:py-28">
           <SectionHeading
             id="coleccion-title"
             title="Elige tu mineral."
@@ -235,7 +235,7 @@ export default function Home() {
             <Carousel label="Perfumes de la colección">
               {fragrances.map((f) => (
                 <li key={f.slug} className="w-[min(78vw,320px)] shrink-0 snap-start">
-                  <article className="cut flex h-full flex-col items-center bg-nieve pb-8 text-center">
+                  <article className="cut flex h-full flex-col items-center bg-surface pb-8 text-center">
                     <Image
                       src={productShots[f.slug]}
                       alt={`Frasco de ${f.name} sobre mármol, con ${f.mineral.toLowerCase()}`}
@@ -243,18 +243,20 @@ export default function Home() {
                       sizes="(min-width: 640px) 320px, 78vw"
                       className="aspect-[4/5] w-full object-cover"
                     />
-                    <p className="mt-5 min-h-5 px-6 text-sm text-granate">{f.isNew ? "Nuevo" : ""}</p>
-                    <p className="mt-3 flex items-center gap-2 text-sm text-liquen">
+                    <p className="mt-5 flex min-h-6 items-center px-6">
+                      {f.isNew && <span className="bg-gold px-2 py-0.5 text-sm text-on-gold">Nuevo</span>}
+                    </p>
+                    <p className="mt-3 flex items-center gap-2 text-sm text-muted">
                       <span aria-hidden="true" className="h-3 w-3" style={{ background: f.liquid }} />
                       {f.mineral}
                     </p>
                     <h3 className="t-heading mt-2 px-6">{f.name}</h3>
-                    <p className="mt-3 max-w-[26ch] px-6 text-liquen">{f.line}</p>
+                    <p className="mt-3 max-w-[26ch] px-6 text-muted">{f.line}</p>
                     <p className="mt-auto pt-6">100 ml, {f.price}</p>
                     <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6">
                       <BookLink
                         scent={f.slug}
-                        className="facet inline-flex min-h-11 items-center px-5 text-craie"
+                        className="facet inline-flex min-h-11 items-center px-5 text-paper"
                         ariaLabel={`Pedir cita para probar ${f.name}`}
                       >
                         Pedir cita
@@ -271,7 +273,7 @@ export default function Home() {
                 </li>
               ))}
               <li className="w-[min(78vw,320px)] shrink-0 snap-start">
-                <article className="cut flex h-full flex-col items-center bg-nieve pb-8 text-center">
+                <article className="cut flex h-full flex-col items-center bg-surface pb-8 text-center">
                   <Image
                     src={coffretImg}
                     alt={`${coffret.name}: los tres frascos pequeños y la caja`}
@@ -279,19 +281,19 @@ export default function Home() {
                     sizes="(min-width: 640px) 320px, 78vw"
                     className="aspect-[4/5] w-full object-cover"
                   />
-                  <p className="mt-5 min-h-5 text-sm" />
-                  <p className="mt-3 flex items-center gap-1.5 text-sm text-liquen">
+                  <p className="mt-5 min-h-6" />
+                  <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
                     {liquids.map((l) => (
                       <span key={l} aria-hidden="true" className="h-3 w-3" style={{ background: l }} />
                     ))}
                     <span className="ml-1">Los tres minerales</span>
                   </p>
                   <h3 className="t-heading mt-2 px-6">{coffret.name}</h3>
-                  <p className="mt-3 max-w-[26ch] px-6 text-liquen">{coffret.line}</p>
+                  <p className="mt-3 max-w-[26ch] px-6 text-muted">{coffret.line}</p>
                   <p className="mt-auto pt-6">
                     {coffret.contents}, {coffret.price}
                   </p>
-                  <BookLink scent="coffret" className="facet mt-5 inline-flex min-h-11 items-center px-5 text-craie">
+                  <BookLink scent="coffret" className="facet mt-5 inline-flex min-h-11 items-center px-5 text-paper">
                     Reservarlo para tu cita
                   </BookLink>
                 </article>
@@ -316,7 +318,7 @@ export default function Home() {
                   la Camarga; el esquisto tras las lluvias de otoño en los Alpes Marítimos; la tiza en las canteras de
                   Champaña.
                 </p>
-                <ul className="space-y-2 border-t border-veta pt-5">
+                <ul className="space-y-2 border-t border-line pt-5">
                   {fragrances.map((f) => (
                     <li key={f.slug}>
                       <strong className="font-medium">{f.mineral}</strong> ({f.origin}) para {f.name}.
@@ -342,10 +344,11 @@ export default function Home() {
                 </p>
               </StoryTile>
               <StoryTile
+                dark
                 topic="Maceración"
                 title="Seis semanas en reposo."
                 visual={
-                  <p aria-hidden="true" className="font-display absolute bottom-0 left-6 text-[13rem] leading-none text-bruma">
+                  <p aria-hidden="true" className="font-display absolute bottom-0 left-6 text-[13rem] leading-none text-gold">
                     6
                   </p>
                 }
@@ -367,10 +370,11 @@ export default function Home() {
                 </p>
               </StoryTile>
               <StoryTile
+                dark
                 topic="Composición"
                 title="Más de cincuenta versiones."
                 visual={
-                  <p aria-hidden="true" className="font-display absolute bottom-0 left-6 text-[11rem] leading-none text-bruma">
+                  <p aria-hidden="true" className="font-display absolute bottom-0 left-6 text-[11rem] leading-none text-gold">
                     50
                   </p>
                 }
@@ -399,7 +403,7 @@ export default function Home() {
         </section>
 
         {/* Close up */}
-        <section id="de-cerca" aria-labelledby="de-cerca-title" className="scroll-mt-14 bg-bruma py-20 sm:py-28">
+        <section id="de-cerca" aria-labelledby="de-cerca-title" className="theme-dark scroll-mt-14 py-20 sm:py-28">
           <SectionHeading id="de-cerca-title" title="Cada perfume, de cerca." />
           <div className="wrap mt-10">
             <MineralAccordion />
@@ -417,19 +421,19 @@ export default function Home() {
                   <td className="w-[7.5rem] sm:w-[9rem]" />
                   {fragrances.map((f) => (
                     <th key={f.slug} scope="col" className="px-4 pb-6 align-bottom font-normal">
-                      <span className="cut mb-4 block w-28 bg-nieve [--cut:10px] sm:w-36">
+                      <span className="cut mb-4 block w-28 bg-surface [--cut:10px] sm:w-36">
                         <Image src={productShots[f.slug]} alt="" sizes="160px" className="aspect-[4/5] w-full object-cover" />
                       </span>
                       <span className="t-heading block">{f.name}</span>
-                      <span className="mt-1 block text-liquen">100 ml, {f.price}</span>
+                      <span className="mt-1 block text-muted">100 ml, {f.price}</span>
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {compareRows.map(([label, value]) => (
-                  <tr key={label} className="border-t border-veta">
-                    <th scope="row" className="py-4 pr-4 align-top font-normal text-liquen">
+                  <tr key={label} className="border-t border-line">
+                    <th scope="row" className="py-4 pr-4 align-top font-normal text-muted">
                       {label}
                     </th>
                     {fragrances.map((f) => (
@@ -445,21 +449,21 @@ export default function Home() {
         </section>
 
         {/* Booking */}
-        <section id="cita" aria-labelledby="cita-title" className="scroll-mt-14 bg-bruma py-20 sm:py-28">
+        <section id="cita" aria-labelledby="cita-title" className="theme-dark scroll-mt-14 py-20 sm:py-28">
           <div className="wrap lg:grid lg:grid-cols-12 lg:gap-x-10">
             <div className="lg:col-span-5">
               <h2 id="cita-title" className="t-title max-w-[12ch]">
                 Pruébalos en el atelier.
               </h2>
-              <p className="t-lede mt-6 max-w-[40ch] text-liquen">
+              <p className="t-lede mt-6 max-w-[40ch] text-muted">
                 La cita dura 45 minutos. Probarás los tres perfumes sobre la piel y te llevarás muestras a casa.
               </p>
-              <dl className="mt-10 grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-3 border-t border-veta pt-6">
-                <dt className="text-liquen">Dónde</dt>
+              <dl className="mt-10 grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-3 border-t border-line pt-6">
+                <dt className="text-muted">Dónde</dt>
                 <dd>Grasse, Francia. Te enviamos la dirección al confirmar.</dd>
-                <dt className="text-liquen">Cuándo</dt>
+                <dt className="text-muted">Cuándo</dt>
                 <dd>De martes a sábado, de 10:00 a 18:00</dd>
-                <dt className="text-liquen">Precio</dt>
+                <dt className="text-muted">Precio</dt>
                 <dd>Gratuita</dd>
               </dl>
             </div>
@@ -476,7 +480,7 @@ export default function Home() {
           </h2>
           <div className="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <h3 className="text-sm text-liquen">Los perfumes</h3>
+              <h3 className="text-sm text-muted">Los perfumes</h3>
               <ul className="mt-3">
                 {fragrances.map((f) => (
                   <li key={f.slug}>
@@ -498,7 +502,7 @@ export default function Home() {
               </ul>
             </div>
             <div>
-              <h3 className="text-sm text-liquen">La casa</h3>
+              <h3 className="text-sm text-muted">La casa</h3>
               <ul className="mt-3">
                 <li>
                   <a href="#descubre" className="link-quiet inline-flex min-h-11 items-center">
@@ -521,11 +525,11 @@ export default function Home() {
         </nav>
       </main>
 
-      <footer className="border-t border-veta bg-craie">
-        <div className="wrap space-y-3 py-10 text-sm text-liquen">
+      <footer className="theme-dark border-t border-gold/40">
+        <div className="wrap space-y-3 py-10 text-sm text-muted">
           <p>Precios con IVA incluido. Las imágenes de producto son renders 3D del frasco.</p>
           <p>Vauclère es una marca ficticia creada como demostración. No vende productos reales.</p>
-          <p className="pt-4 text-ardoise">© 2026 Vauclère</p>
+          <p className="pt-4 text-ink">© 2026 Vauclère</p>
         </div>
       </footer>
     </>

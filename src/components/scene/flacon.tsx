@@ -40,7 +40,19 @@ export function GlassBuffer({ resolution = 1024, children }: { resolution?: numb
   return <GlassBufferContext.Provider value={fbo.texture}>{children}</GlassBufferContext.Provider>;
 }
 
-/** Rough-cut stone stopper: a jittered icosahedron rendered with flat shading. */
+/** Deterministic pseudo-random generator (Park–Miller), so every render matches. */
+function seededRandom(seed: number) {
+  let state = seed;
+  return () => {
+    state = (state * 16807) % 2147483647;
+    return state / 2147483647;
+  };
+}
+
+/**
+ * Cut stone stopper: a jittered icosahedron with flat, polished facets. Each facet
+ * gets its own shade of black (vertex colours), like a real piece of basalt.
+ */
 function useStoneGeometry() {
   const geometry = useMemo(() => {
     const base = new THREE.IcosahedronGeometry(0.5, 1);
@@ -49,18 +61,23 @@ function useStoneGeometry() {
     const g = mergeVertices(base);
     base.dispose();
     const pos = g.attributes.position;
-    let seed = 11;
-    const rand = () => {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
-    };
+    const rand = seededRandom(11);
     const v = new THREE.Vector3();
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i).multiplyScalar(0.86 + rand() * 0.26);
       pos.setXYZ(i, v.x, Math.max(v.y * 0.74, -0.2), v.z);
     }
-    g.computeVertexNormals();
-    return g;
+    const faceted = g.toNonIndexed();
+    g.dispose();
+    faceted.computeVertexNormals();
+    const colors = new Float32Array(faceted.attributes.position.count * 3);
+    for (let f = 0; f < colors.length / 9; f++) {
+      const shade = 0.05 + rand() * 0.07 + (rand() > 0.9 ? 0.08 : 0);
+      const warm = rand() * 0.012;
+      for (let k = 0; k < 3; k++) colors.set([shade + warm, shade, shade - warm * 0.5], f * 9 + k * 3);
+    }
+    faceted.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    return faceted;
   }, []);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return geometry;
@@ -110,10 +127,23 @@ type FlaconProps = {
   colorIndex?: number;
   /** Snap colour changes instead of easing them (reduced motion, still renders). */
   instant?: boolean;
+  /**
+   * "transmission": screen-space glass for the live viewer.
+   * "physical": plain physically based glass for the path-traced product shots.
+   */
+  glass?: "transmission" | "physical";
 } & Omit<React.ComponentProps<"group">, "children">;
 
-/** The Vauclère flacon: cut-crystal body, tinted liquid, pewter neck and stone stopper. */
-export function Flacon({ quality, backdrop, labels, colorIndex, instant = false, ...group }: FlaconProps) {
+/** The Vauclère flacon: cut-crystal body, tinted perfume, gold collar, black stone stopper. */
+export function Flacon({
+  quality,
+  backdrop,
+  labels,
+  colorIndex,
+  instant = false,
+  glass: glassMode = "transmission",
+  ...group
+}: FlaconProps) {
   const liquid = useRef<THREE.MeshPhysicalMaterial>(null);
   const label = useRef<THREE.MeshStandardMaterial>(null);
   const buffer = useContext(GlassBufferContext);
@@ -132,17 +162,23 @@ export function Flacon({ quality, backdrop, labels, colorIndex, instant = false,
     const target = LIQUID_COLORS[index] ?? LIQUID_COLORS[0];
     if (instant || colorIndex !== undefined) tint.current.copy(target);
     else tint.current.lerp(target, 1 - Math.exp(-delta * 2.5));
-    liquid.current.color.copy(tint.current);
     liquid.current.attenuationColor.copy(tint.current);
-    liquid.current.emissive.copy(tint.current);
+    if (glassMode === "transmission") {
+      liquid.current.color.copy(tint.current);
+      liquid.current.emissive.copy(tint.current);
+    }
   });
 
   const low = quality === "low";
   const ultra = quality === "ultra";
+  const physical = glassMode === "physical";
 
   return (
     <group {...group}>
       <mesh geometry={glass} userData={{ hideInGlass: true }}>
+        {physical ? (
+          <meshPhysicalMaterial color="#ffffff" transmission={1} roughness={0} ior={1.5} thickness={1.4} metalness={0} />
+        ) : (
         <MeshTransmissionMaterial
           {...(buffer ? { buffer } : {})}
           samples={ultra ? 12 : low ? 4 : 6}
@@ -160,41 +196,43 @@ export function Flacon({ quality, backdrop, labels, colorIndex, instant = false,
           color="#f7f8f6"
           {...(backdrop ? { background: backdrop } : {})}
         />
+        )}
       </mesh>
       <mesh geometry={juice}>
         {/* Perfume: clear, tinted by attenuation, with a faint glow where light passes */}
         <meshPhysicalMaterial
           ref={liquid}
-          color={LIQUID_COLORS[colorIndex ?? 0]}
-          emissive={LIQUID_COLORS[colorIndex ?? 0]}
-          emissiveIntensity={0.05}
-          roughness={0.03}
+          color={physical ? "#ffffff" : LIQUID_COLORS[colorIndex ?? 0]}
+          emissive={physical ? "#000000" : LIQUID_COLORS[colorIndex ?? 0]}
+          emissiveIntensity={physical ? 0 : 0.05}
+          roughness={physical ? 0 : 0.03}
           transmission={1}
           thickness={1.5}
           ior={1.36}
           attenuationColor={LIQUID_COLORS[colorIndex ?? 0]}
-          attenuationDistance={3}
-          clearcoat={1}
+          attenuationDistance={physical ? 1.1 : 3}
+          clearcoat={physical ? 0 : 1}
         />
       </mesh>
       {/* Polished gold collar */}
       <mesh position={[0, 1.07, 0]}>
         <cylinderGeometry args={[0.215, 0.235, 0.26, 48]} />
-        <meshStandardMaterial color="#cfa95f" metalness={1} roughness={0.2} />
+        <meshStandardMaterial color="#c6a667" metalness={1} roughness={0.18} />
       </mesh>
       <mesh position={[0, 0.965, 0]}>
         <cylinderGeometry args={[0.27, 0.27, 0.035, 48]} />
-        <meshStandardMaterial color="#b8924c" metalness={1} roughness={0.28} />
+        <meshStandardMaterial color="#b39253" metalness={1} roughness={0.26} />
       </mesh>
       {labels && (
         // Paper label on the front facet (apothem of the bevelled octagon)
         <mesh position={[0, -0.02, 0.832]} userData={{ hideInGlass: true }}>
           <planeGeometry args={[0.5, 0.717]} />
-          <meshStandardMaterial ref={label} map={labels[colorIndex ?? 0]} roughness={0.75} />
+          <meshStandardMaterial ref={label} map={labels[colorIndex ?? 0]} roughness={0.55} />
         </mesh>
       )}
       <mesh geometry={stone} position={[0, 1.38, 0]} rotation={[0.08, 0.6, 0]}>
-        <meshStandardMaterial color="#77736b" roughness={0.7} metalness={0.05} flatShading />
+        {/* Polished black basalt */}
+        <meshPhysicalMaterial vertexColors roughness={0.16} clearcoat={1} clearcoatRoughness={0.06} flatShading />
       </mesh>
     </group>
   );
