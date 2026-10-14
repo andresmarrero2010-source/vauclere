@@ -5,8 +5,14 @@ export type Fragrance = {
   description: string;
   notes: { top: string; heart: string; base: string };
   price: string;
-  /** Liquid tint used by the 3D flacon. */
+  /** Liquid tint used by the 3D flacon and the icons. */
   liquid: string;
+  mineral: string;
+  /** Written as it reads mid-sentence (proper nouns capitalised). */
+  origin: string;
+  character: string;
+  intensity: "Suave" | "Media" | "Alta";
+  isNew?: boolean;
 };
 
 export const fragrances: Fragrance[] = [
@@ -23,6 +29,10 @@ export const fragrances: Fragrance[] = [
     },
     price: "240 €",
     liquid: "#c27a2e",
+    mineral: "Sal",
+    origin: "salinas de la Camarga",
+    character: "Cálido y luminoso",
+    intensity: "Media",
   },
   {
     slug: "vetiver-noir",
@@ -37,6 +47,10 @@ export const fragrances: Fragrance[] = [
     },
     price: "260 €",
     liquid: "#5b6431",
+    mineral: "Esquisto",
+    origin: "Alpes Marítimos",
+    character: "Terroso y ahumado",
+    intensity: "Alta",
   },
   {
     slug: "iris-de-craie",
@@ -51,5 +65,21 @@ export const fragrances: Fragrance[] = [
     },
     price: "280 €",
     liquid: "#a48fc6",
+    mineral: "Tiza",
+    origin: "canteras de Champaña",
+    character: "Empolvado y fresco",
+    intensity: "Suave",
+    isNew: true,
   },
 ];
+
+export const coffret = {
+  slug: "coffret",
+  name: "Coffret de descubrimiento",
+  line: "Los tres perfumes en formato de 10 ml para probarlos con calma en casa.",
+  contents: "3 frascos de 10 ml",
+  price: "45 €",
+};
+
+/** Uppercases the first letter, for values shown at the start of a line. */
+export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

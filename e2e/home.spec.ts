@@ -16,25 +16,14 @@ test.describe("Home", () => {
     expect(response?.status()).toBe(200);
 
     await expect(page).toHaveTitle(/Vauclère/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/La piedra\s*también tiene\s*perfume\./);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Perfumes");
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Grasse/);
-    for (const name of ["Ambre de sel", "Vétiver noir", "Iris de craie"]) {
-      await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
+    for (const name of ["Elige tu mineral.", "Así se hace un Vauclère.", "Cada perfume, de cerca.", "Los tres, lado a lado."]) {
+      await expect(page.getByRole("heading", { level: 2, name })).toBeAttached();
     }
     await page.waitForLoadState("networkidle");
     expect(errors).toEqual([]);
-  });
-
-  test("renders the 3D flacon", async ({ page }) => {
-    await page.goto("/");
-    const canvas = page.getByTestId("bottle-canvas").locator("canvas");
-    await expect(canvas).toBeVisible({ timeout: 15_000 });
-    const box = await canvas.boundingBox();
-    expect(box?.width).toBeGreaterThan(200);
-    expect(box?.height).toBeGreaterThan(200);
-    // The poster fades out once the first frame is drawn.
-    await expect(page.getByTestId("bottle-canvas")).toHaveClass(/opacity-100/, { timeout: 15_000 });
   });
 
   test("has no horizontal overflow", async ({ page }) => {
@@ -43,17 +32,70 @@ test.describe("Home", () => {
     expect(overflow).toBe(false);
   });
 
+  test("collection carousel pages with its buttons", async ({ page }) => {
+    await page.goto("/#coleccion");
+    const carousel = page.getByRole("region", { name: "Perfumes de la colección" });
+    const prev = carousel.getByRole("button", { name: "Anterior" });
+    const next = carousel.getByRole("button", { name: "Siguiente" });
+    await expect(prev).toBeDisabled();
+    const track = carousel.locator("ul");
+    const overflows = await track.evaluate((el) => el.scrollWidth > el.clientWidth + 4);
+    test.skip(!overflows, "All cards fit; nothing to page");
+    await next.click();
+    await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await expect(prev).toBeEnabled();
+  });
+
+  test("story tile opens an accessible dialog", async ({ page }) => {
+    await page.goto("/#descubre");
+    const trigger = page.getByRole("button", { name: /Más sobre minerales/ });
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: "Sal, esquisto y tiza." });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("salinas de la Camarga");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test("accordion opens from hash links and drives the 3D viewer", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Ver Iris de craie de cerca" }).click();
+    await expect(page).toHaveURL(/#iris-de-craie$/);
+    const iris = page.locator("#iris-de-craie").getByRole("button", { name: "Iris de craie" });
+    await expect(iris).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#ambre-de-sel").getByRole("button")).toHaveAttribute("aria-expanded", "false");
+
+    const viewer = page.getByTestId("flacon-viewer");
+    await expect(viewer.locator("canvas")).toBeVisible({ timeout: 15_000 });
+    await expect(viewer).toHaveClass(/opacity-100/, { timeout: 15_000 });
+
+    const stage = page.getByRole("group", { name: /Frasco de Vauclère en 3D/ });
+    await stage.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(stage).toBeFocused();
+  });
+
+  test("booking links preselect the fragrance", async ({ page }) => {
+    await page.goto("/#coleccion");
+    await page.getByRole("link", { name: "Pedir cita para probar Vétiver noir" }).click();
+    await expect(page).toHaveURL(/#cita$/);
+    await expect(page.getByLabel("Perfume que quieres probar")).toHaveValue("vetiver-noir");
+  });
+
   test("navigation links reach their sections", async ({ page }) => {
     await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Principal" });
     for (const [link, id] of [
-      ["Atelier", "atelier"],
-      ["Cita", "cita"],
-      ["Perfumes", "perfumes"],
+      ["La casa", "descubre"],
+      ["Atelier", "cita"],
     ] as const) {
-      await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: link }).click();
+      await nav.getByRole("link", { name: link }).click();
       await expect(page).toHaveURL(new RegExp(`#${id}$`));
       await expect(page.locator(`#${id}`)).toBeInViewport();
     }
+    await page.getByRole("navigation", { name: "Productos" }).getByRole("link", { name: "Comparar" }).click();
+    await expect(page.locator("#comparar")).toBeInViewport();
   });
 
   test("appointment form validates and confirms", async ({ page }) => {
@@ -72,7 +114,7 @@ test.describe("Home", () => {
     await form
       .getByLabel("Día que prefieres")
       .fill(`${nextWeek.getFullYear()}-${pad(nextWeek.getMonth() + 1)}-${pad(nextWeek.getDate())}`);
-    await form.getByLabel("Perfume que quieres probar").selectOption("vetiver-noir");
+    await form.getByLabel("Perfume que quieres probar").selectOption("coffret");
     await form.getByRole("button", { name: "Pedir cita" }).click();
 
     const status = page.getByRole("status");
@@ -84,7 +126,7 @@ test.describe("Home", () => {
 test.describe("Reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("content is visible immediately and intro is not hidden", async ({ page }) => {
+  test("intro is not animated", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const animated = await page

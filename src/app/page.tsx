@@ -1,211 +1,521 @@
-import type { CSSProperties } from "react";
+import Image, { type StaticImageData } from "next/image";
+import type { ReactNode } from "react";
+import ambreOscuro from "@/assets/flacons/ambre-oscuro.png";
+import ambreImg from "@/assets/flacons/ambre-de-sel.png";
+import coffretImg from "@/assets/flacons/coffret.png";
+import irisOscuro from "@/assets/flacons/iris-oscuro.png";
+import irisImg from "@/assets/flacons/iris-de-craie.png";
+import taponImg from "@/assets/flacons/tapon.png";
+import trioImg from "@/assets/flacons/trio.png";
+import vetiverOscuro from "@/assets/flacons/vetiver-oscuro.png";
+import vetiverImg from "@/assets/flacons/vetiver-noir.png";
 import { AppointmentForm } from "@/components/AppointmentForm";
-import { ScentStory } from "@/components/ScentStory";
-import { BottleStage } from "@/components/scene/BottleStage";
-import { fragrances } from "@/lib/fragrances";
+import { BookLink } from "@/components/BookLink";
+import { Carousel } from "@/components/Carousel";
+import { CalendarIcon, CoffretIcon, CompareIcon, FlaconIcon } from "@/components/icons";
+import { MineralAccordion } from "@/components/MineralAccordion";
+import { MineralsArt } from "@/components/MineralsArt";
+import { StoryTile } from "@/components/StoryTile";
+import { capitalize, coffret, fragrances, type Fragrance } from "@/lib/fragrances";
 
-const steps = [
-  {
-    title: "Recoger",
-    text: "Recogemos el mineral a mano: la sal en agosto, el esquisto tras las lluvias de otoño, la tiza en las canteras de Champaña.",
-  },
-  {
-    title: "Macerar",
-    text: "Cada mineral reposa seis semanas en alcohol de trigo. De esa tintura sale el acorde de piedra que firma cada perfume.",
-  },
-  {
-    title: "Componer",
-    text: "Ajustamos la fórmula en lotes pequeños hasta que el mineral se nota sin dominar. Cada perfume pasa por más de cincuenta versiones.",
-  },
-  {
-    title: "Tallar",
-    text: "Un maestro vidriero de Biot talla cada frasco en ocho caras. El tapón es una piedra distinta en cada pieza.",
-  },
+const productShots: Record<string, StaticImageData> = {
+  "ambre-de-sel": ambreImg,
+  "vetiver-noir": vetiverImg,
+  "iris-de-craie": irisImg,
+};
+
+const liquids = fragrances.map((f) => f.liquid);
+
+const compareRows: [string, (f: Fragrance) => string][] = [
+  ["Mineral", (f) => f.mineral],
+  ["Origen", (f) => capitalize(f.origin)],
+  ["Carácter", (f) => f.character],
+  ["Intensidad", (f) => f.intensity],
+  ["Salida", (f) => f.notes.top],
+  ["Corazón", (f) => f.notes.heart],
+  ["Fondo", (f) => f.notes.base],
 ];
+
+function SectionHeading({ id, title, aside }: { id: string; title: string; aside?: ReactNode }) {
+  return (
+    <div className="wrap flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+      <h2 id={id} className="t-title max-w-[16ch]">
+        {title}
+      </h2>
+      {aside}
+    </div>
+  );
+}
+
+function ChapterLink({ href, icon, label, note }: { href: string; icon: ReactNode; label: string; note?: string }) {
+  return (
+    <li className="shrink-0">
+      <a href={href} className="flex w-24 flex-col items-center gap-2 py-1 text-center text-sm">
+        {icon}
+        <span>{label}</span>
+        {note && <span className="-mt-1 text-xs text-granate">{note}</span>}
+      </a>
+    </li>
+  );
+}
 
 export default function Home() {
   return (
     <>
-      <a
-        href="#contenido"
-        className="sr-only-focusable fixed top-3 left-3 z-50 bg-ardoise px-4 py-3 text-craie"
-      >
+      <a href="#contenido" className="sr-only-focusable fixed top-3 left-3 z-50 bg-ardoise px-4 py-3 text-craie">
         Saltar al contenido
       </a>
 
-      <header className="relative z-20 flex items-center justify-between gap-4 bg-bruma px-5 py-3 sm:px-8 lg:absolute lg:inset-x-0 lg:top-0 lg:bg-transparent lg:px-12">
-        <a href="#contenido" className="font-display py-1.5 text-[1.75rem] leading-none tracking-tight">
-          Vauclère
-        </a>
-        <nav aria-label="Principal">
-          <ul className="flex gap-4 text-[0.9375rem] sm:gap-8">
-            <li>
-              <a className="link-quiet inline-block py-3" href="#perfumes">
-                Perfumes
-              </a>
-            </li>
-            <li>
-              <a className="link-quiet inline-block py-3" href="#atelier">
-                Atelier
-              </a>
-            </li>
-            <li>
-              <a className="link-quiet inline-block py-3" href="#cita">
-                Cita
-              </a>
-            </li>
-          </ul>
-        </nav>
+      <header className="bg-craie">
+        <div className="wrap flex items-center justify-between gap-4 py-1">
+          <a href="#contenido" className="font-display py-2.5 text-2xl leading-none tracking-tight">
+            Vauclère
+          </a>
+          <nav aria-label="Principal">
+            <ul className="flex gap-5 text-[0.9375rem] sm:gap-8">
+              <li>
+                <a href="#contenido" aria-current="page" className="inline-block py-3">
+                  Perfumes
+                </a>
+              </li>
+              <li>
+                <a href="#descubre" className="link-quiet inline-block py-3">
+                  La casa
+                </a>
+              </li>
+              <li>
+                <a href="#cita" className="link-quiet inline-block py-3">
+                  Atelier
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
       </header>
 
+      {/* Local navigation: sticks while the global header scrolls away */}
+      <div className="sticky top-0 z-40 border-b border-veta/60 bg-craie/85 backdrop-blur-md backdrop-saturate-150">
+        <div className="wrap flex h-14 items-center justify-between gap-4">
+          <p className="font-display text-xl">Perfumes</p>
+          <nav aria-label="Secciones de perfumes" className="flex items-center gap-6">
+            <ul className="hidden gap-6 text-sm md:flex">
+              <li>
+                <a href="#coleccion" className="link-quiet py-3">
+                  Colección
+                </a>
+              </li>
+              <li>
+                <a href="#de-cerca" className="link-quiet py-3">
+                  De cerca
+                </a>
+              </li>
+              <li>
+                <a href="#comparar" className="link-quiet py-3">
+                  Comparar
+                </a>
+              </li>
+            </ul>
+            <BookLink className="facet facet-accent inline-flex min-h-9 items-center px-4 text-sm text-craie">
+              Pedir cita
+            </BookLink>
+          </nav>
+        </div>
+      </div>
+
       <main id="contenido" tabIndex={-1} className="outline-none">
-        <ScentStory className="relative px-5 sm:px-8 lg:grid lg:grid-cols-12 lg:gap-x-10 lg:px-12">
-          {/* Stage first in the DOM so it can stick to the top on small screens */}
-          <div
-            data-intro-stage
-            className="sticky top-0 z-10 -mx-5 h-[46svh] bg-bruma sm:-mx-8 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:mx-0 lg:h-svh lg:self-start"
-          >
-            <BottleStage />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-full h-10 bg-gradient-to-b from-bruma to-transparent lg:hidden"
+        {/* Chapter navigation: one icon per product */}
+        <nav aria-label="Productos" className="bg-nieve">
+          <ul className="bleed-track flex gap-2 overflow-x-auto py-5 sm:justify-center">
+            {fragrances.map((f) => (
+              <ChapterLink
+                key={f.slug}
+                href={`#${f.slug}`}
+                icon={<FlaconIcon liquid={f.liquid} className="h-11 w-8" />}
+                label={f.name}
+                note={f.isNew ? "Nuevo" : undefined}
+              />
+            ))}
+            <ChapterLink href="#coleccion" icon={<CoffretIcon liquids={liquids} className="h-11 w-11" />} label="Coffret" />
+            <ChapterLink href="#comparar" icon={<CompareIcon className="h-11 w-11" />} label="Comparar" />
+            <ChapterLink href="#cita" icon={<CalendarIcon className="h-11 w-11" />} label="Cita" />
+          </ul>
+        </nav>
+
+        {/* Hero */}
+        <section aria-labelledby="hero-title" className="bg-nieve pt-12 sm:pt-16">
+          <div className="wrap text-center">
+            <h1 id="hero-title" className="t-display">
+              <span className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
+                <span data-intro-line className="block">
+                  Perfumes
+                </span>
+              </span>
+            </h1>
+            <p data-intro-fade className="t-heading mx-auto mt-4 max-w-[22ch] text-liquen">
+              La piedra también tiene perfume.
+            </p>
+          </div>
+          <div data-intro-stage className="wrap mt-6">
+            <Image
+              src={trioImg}
+              alt="Los tres frascos de Vauclère, de cristal tallado con tapón de piedra: ámbar, oliva y lila"
+              preload
+              sizes="(min-width: 1120px) 1120px, 100vw"
+              className="photo-fade h-auto w-full"
             />
           </div>
+        </section>
 
-          <div className="relative lg:col-span-6 lg:col-start-1 lg:row-start-1">
-            <section
-              aria-labelledby="hero-title"
-              data-scent="0"
-              className="flex flex-col justify-center pt-6 pb-20 lg:min-h-svh lg:pt-24 lg:pb-24"
-            >
-              <h1 id="hero-title" className="t-display max-w-[11ch]">
-                {["La piedra", "también tiene", "perfume."].map((line, i) => (
-                  <span key={line} className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
-                    <span data-intro-line className="block" style={{ "--i": i } as CSSProperties}>
-                      {line}
-                    </span>
-                  </span>
-                ))}
-              </h1>
-              <p data-intro-fade className="t-lede mt-8 max-w-[42ch] text-liquen">
-                En Vauclère, en Grasse, componemos perfumes a partir de minerales: sal de la Camarga, esquisto
-                de los Alpes, tiza de Champaña. Tres fragancias, cada una en un frasco de cristal tallado a mano.
-              </p>
-              <div data-intro-fade style={{ "--i": 1 } as CSSProperties} className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-                <a href="#perfumes" className="facet inline-flex min-h-12 items-center px-7 text-craie">
-                  Ver los tres perfumes
-                </a>
-                <a href="#cita" className="link-quiet inline-flex min-h-12 items-center">
-                  Pedir cita en el atelier
-                </a>
-              </div>
-            </section>
+        {/* Featured */}
+        <section aria-label="Destacados" className="pt-14 pb-20 sm:pt-20 sm:pb-28">
+          <Carousel label="Destacados" gapClass="gap-4">
+            <li className="w-[min(88vw,1120px)] shrink-0 snap-start">
+              <article className="cut grid h-full items-center overflow-hidden bg-ardoise text-craie md:grid-cols-2">
+                <div className="p-8 sm:p-12">
+                  <p className="text-[#e3a3ae]">Nuevo</p>
+                  <h2 className="t-title mt-2">Iris de craie</h2>
+                  <p className="t-lede mt-4 max-w-[30ch] text-craie/80">{fragrances[2].line}</p>
+                  <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                    <a
+                      href="#iris-de-craie"
+                      className="facet inline-flex min-h-11 items-center px-6 text-ardoise [--facet-bg:var(--craie)]"
+                    >
+                      Verlo de cerca
+                    </a>
+                    <BookLink scent="iris-de-craie" className="link-quiet inline-flex min-h-11 items-center">
+                      Pedir cita para probarlo
+                    </BookLink>
+                  </div>
+                </div>
+                <Image
+                  src={irisOscuro}
+                  alt="Frasco de Iris de craie con líquido lila"
+                  sizes="(min-width: 768px) 560px, 88vw"
+                  className="photo-fade mx-auto h-auto w-[78%] md:w-full"
+                />
+              </article>
+            </li>
+            <li className="w-[min(88vw,1120px)] shrink-0 snap-start">
+              <article className="cut grid h-full items-center overflow-hidden bg-nieve md:grid-cols-2">
+                <div className="p-8 sm:p-12">
+                  <h2 className="t-title">{coffret.name}</h2>
+                  <p className="t-lede mt-4 max-w-[30ch] text-liquen">{coffret.line}</p>
+                  <p className="mt-4">
+                    {coffret.contents}, {coffret.price}
+                  </p>
+                  <BookLink scent="coffret" className="facet mt-8 inline-flex min-h-11 items-center px-6 text-craie">
+                    Reservarlo para tu cita
+                  </BookLink>
+                </div>
+                <Image
+                  src={coffretImg}
+                  alt="Coffret con los tres frascos en formato pequeño"
+                  sizes="(min-width: 768px) 560px, 88vw"
+                  className="photo-fade mx-auto h-auto w-[78%] md:w-full"
+                />
+              </article>
+            </li>
+          </Carousel>
+        </section>
 
-            <section id="perfumes" aria-labelledby="perfumes-title" className="scroll-mt-[48svh] lg:scroll-mt-0">
-              <h2 id="perfumes-title" className="t-heading max-w-[20ch] border-t border-veta pt-8">
-                Tres perfumes, tres minerales
-              </h2>
-              {fragrances.map((f, i) => (
-                <article
-                  key={f.slug}
-                  id={f.slug}
-                  data-scent={i}
-                  aria-labelledby={`${f.slug}-title`}
-                  className="flex min-h-[78svh] flex-col justify-center py-16 lg:min-h-svh"
-                >
-                  <h3 id={`${f.slug}-title`} className="t-title">
-                    {f.name}
-                  </h3>
-                  <p className="t-lede mt-5 max-w-[30ch]">{f.line}</p>
-                  <p className="mt-5 max-w-[50ch] text-liquen">{f.description}</p>
-                  <dl className="mt-8 grid max-w-md grid-cols-[6.5rem_1fr] gap-x-4 gap-y-3 border-t border-veta pt-6">
-                    <dt className="text-liquen">Salida</dt>
-                    <dd>{f.notes.top}</dd>
-                    <dt className="text-liquen">Corazón</dt>
-                    <dd>{f.notes.heart}</dd>
-                    <dt className="text-liquen">Fondo</dt>
-                    <dd>{f.notes.base}</dd>
-                    <dt className="text-liquen">Frasco</dt>
-                    <dd>100 ml, {f.price}</dd>
-                  </dl>
-                  <a
-                    href="#cita"
-                    className="link-quiet mt-8 inline-flex min-h-11 items-center self-start"
-                    aria-label={`Probar ${f.name} en el atelier`}
-                  >
-                    Probarlo en el atelier
-                  </a>
-                </article>
+        {/* Collection */}
+        <section id="coleccion" aria-labelledby="coleccion-title" className="scroll-mt-14 bg-bruma py-20 sm:py-28">
+          <SectionHeading
+            id="coleccion-title"
+            title="Elige tu mineral."
+            aside={
+              <a href="#comparar" className="link-quiet inline-flex min-h-11 items-center">
+                Comparar los perfumes
+              </a>
+            }
+          />
+          <div className="mt-10">
+            <Carousel label="Perfumes de la colección">
+              {fragrances.map((f) => (
+                <li key={f.slug} className="w-[min(78vw,320px)] shrink-0 snap-start">
+                  <article className="cut flex h-full flex-col items-center bg-nieve px-6 pt-4 pb-8 text-center">
+                    <Image
+                      src={productShots[f.slug]}
+                      alt={`Frasco de ${f.name}`}
+                      sizes="(min-width: 640px) 320px, 78vw"
+                      className="photo-fade h-auto w-[88%]"
+                    />
+                    <p className="min-h-5 text-sm text-granate">{f.isNew ? "Nuevo" : ""}</p>
+                    <p className="mt-3 flex items-center gap-2 text-sm text-liquen">
+                      <span aria-hidden="true" className="h-3 w-3" style={{ background: f.liquid }} />
+                      {f.mineral}
+                    </p>
+                    <h3 className="t-heading mt-2">{f.name}</h3>
+                    <p className="mt-3 max-w-[26ch] text-liquen">{f.line}</p>
+                    <p className="mt-auto pt-6">100 ml, {f.price}</p>
+                    <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+                      <BookLink
+                        scent={f.slug}
+                        className="facet inline-flex min-h-11 items-center px-5 text-craie"
+                        ariaLabel={`Pedir cita para probar ${f.name}`}
+                      >
+                        Pedir cita
+                      </BookLink>
+                      <a
+                        href={`#${f.slug}`}
+                        className="link-quiet inline-flex min-h-11 items-center"
+                        aria-label={`Ver ${f.name} de cerca`}
+                      >
+                        Ver de cerca
+                      </a>
+                    </div>
+                  </article>
+                </li>
               ))}
-            </section>
-          </div>
-        </ScentStory>
-
-        <section
-          id="atelier"
-          aria-labelledby="atelier-title"
-          className="relative z-20 bg-ardoise px-5 py-24 text-craie sm:px-8 lg:px-12 lg:py-32"
-        >
-          <div className="max-w-3xl">
-            <h2 id="atelier-title" className="t-title">
-              Del mineral al frasco
-            </h2>
-            <p className="t-lede mt-6 max-w-[48ch] text-craie/80">
-              Cada perfume tarda alrededor de un año en salir del atelier. Estos son los cuatro pasos que no
-              acortamos.
-            </p>
-          </div>
-          <ol className="mt-16 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((step, i) => (
-              <li key={step.title} className="border-t border-craie/25 pt-6">
-                <span aria-hidden="true" className="font-display block text-5xl leading-none text-craie/55">
-                  {i + 1}
-                </span>
-                <h3 className="t-heading mt-6">{step.title}</h3>
-                <p className="mt-3 max-w-[38ch] text-craie/80">{step.text}</p>
+              <li className="w-[min(78vw,320px)] shrink-0 snap-start">
+                <article className="cut flex h-full flex-col items-center bg-nieve px-6 pt-4 pb-8 text-center">
+                  <Image src={coffretImg} alt={coffret.name} sizes="(min-width: 640px) 320px, 78vw" className="photo-fade h-auto w-[88%]" />
+                  <p className="min-h-5 text-sm" />
+                  <p className="mt-3 flex items-center gap-1.5 text-sm text-liquen">
+                    {liquids.map((l) => (
+                      <span key={l} aria-hidden="true" className="h-3 w-3" style={{ background: l }} />
+                    ))}
+                    <span className="ml-1">Los tres minerales</span>
+                  </p>
+                  <h3 className="t-heading mt-2">{coffret.name}</h3>
+                  <p className="mt-3 max-w-[26ch] text-liquen">{coffret.line}</p>
+                  <p className="mt-auto pt-6">
+                    {coffret.contents}, {coffret.price}
+                  </p>
+                  <BookLink scent="coffret" className="facet mt-5 inline-flex min-h-11 items-center px-5 text-craie">
+                    Reservarlo para tu cita
+                  </BookLink>
+                </article>
               </li>
-            ))}
-          </ol>
+            </Carousel>
+          </div>
         </section>
 
-        <section
-          id="cita"
-          aria-labelledby="cita-title"
-          className="relative z-20 bg-bruma px-5 py-24 sm:px-8 lg:grid lg:grid-cols-12 lg:gap-x-10 lg:px-12 lg:py-32"
-        >
-          <div className="lg:col-span-5">
-            <h2 id="cita-title" className="t-title max-w-[12ch]">
-              Pruébalos en el atelier
-            </h2>
-            <p className="t-lede mt-6 max-w-[40ch] text-liquen">
-              La cita dura 45 minutos. Probarás los tres perfumes sobre la piel y te llevarás muestras a casa.
-            </p>
-            <dl className="mt-10 grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-3 border-t border-veta pt-6">
-              <dt className="text-liquen">Dónde</dt>
-              <dd>Grasse, Francia. Te enviamos la dirección al confirmar.</dd>
-              <dt className="text-liquen">Cuándo</dt>
-              <dd>De martes a sábado, de 10:00 a 18:00</dd>
-              <dt className="text-liquen">Precio</dt>
-              <dd>Gratuita</dd>
-            </dl>
-          </div>
-          <div className="mt-12 lg:col-span-7 lg:mt-0">
-            <AppointmentForm />
+        {/* How it is made */}
+        <section id="descubre" aria-labelledby="descubre-title" className="scroll-mt-14 py-20 sm:py-28">
+          <SectionHeading id="descubre-title" title="Así se hace un Vauclère." />
+          <div className="mt-10">
+            <Carousel label="Cómo hacemos los perfumes">
+              <StoryTile
+                topic="Minerales"
+                title="Sal, esquisto y tiza."
+                visual={<MineralsArt className="absolute inset-x-0 bottom-6 mx-auto w-[92%]" />}
+              >
+                <p>
+                  Recogemos el mineral a mano y en su momento: la sal en agosto, cuando cristaliza en las salinas de
+                  la Camarga; el esquisto tras las lluvias de otoño en los Alpes Marítimos; la tiza en las canteras de
+                  Champaña.
+                </p>
+                <ul className="space-y-2 border-t border-veta pt-5">
+                  {fragrances.map((f) => (
+                    <li key={f.slug}>
+                      <strong className="font-medium">{f.mineral}</strong> ({f.origin}) para {f.name}.
+                    </li>
+                  ))}
+                </ul>
+              </StoryTile>
+              <StoryTile
+                tone="dark"
+                topic="El frasco"
+                title="Ocho caras talladas a mano."
+                visual={
+                  <Image src={vetiverOscuro} alt="" sizes="340px" className="photo-fade absolute inset-x-0 bottom-0 mx-auto h-auto w-[92%]" />
+                }
+              >
+                <p>
+                  Un maestro vidriero de Biot talla cada frasco en ocho caras y bisela sus aristas. Las aristas son lo
+                  que atrapa la luz: al girar el frasco, cada cara se enciende y se apaga.
+                </p>
+                <p>
+                  La base es de cristal macizo, así que el perfume parece flotar. Cada frasco contiene 100 ml y se
+                  puede rellenar en el atelier.
+                </p>
+              </StoryTile>
+              <StoryTile
+                topic="Maceración"
+                title="Seis semanas en reposo."
+                visual={
+                  <p aria-hidden="true" className="font-display absolute bottom-0 left-6 text-[13rem] leading-none text-bruma">
+                    6
+                  </p>
+                }
+              >
+                <p>
+                  Cada mineral reposa seis semanas en alcohol de trigo. De esa tintura sale el acorde de piedra que
+                  firma cada perfume: salino en Ambre de sel, húmedo en Vétiver noir, empolvado en Iris de craie.
+                </p>
+              </StoryTile>
+              <StoryTile
+                tone="dark"
+                topic="El tapón"
+                title="Una piedra distinta en cada pieza."
+                visual={<Image src={taponImg} alt="" sizes="340px" className="photo-fade absolute inset-x-0 bottom-0 h-auto w-full" />}
+              >
+                <p>
+                  El tapón no es de vidrio: es una piedra tallada en facetas irregulares. Por eso no hay dos iguales, y
+                  su peso es lo primero que notas al abrir el frasco.
+                </p>
+              </StoryTile>
+              <StoryTile
+                topic="Composición"
+                title="Más de cincuenta versiones."
+                visual={
+                  <p aria-hidden="true" className="font-display absolute bottom-0 left-6 text-[11rem] leading-none text-bruma">
+                    50
+                  </p>
+                }
+              >
+                <p>
+                  Ajustamos la fórmula en lotes pequeños hasta que el mineral se nota sin dominar. Cada perfume pasa por
+                  más de cincuenta versiones, y en total tarda alrededor de un año en salir del atelier.
+                </p>
+              </StoryTile>
+              <StoryTile
+                tone="dark"
+                topic="El atelier"
+                title="Pruébalos sobre la piel."
+                visual={
+                  <Image src={ambreOscuro} alt="" sizes="340px" className="photo-fade absolute inset-x-0 bottom-0 mx-auto h-auto w-[92%]" />
+                }
+              >
+                <p>
+                  En Grasse te recibimos durante 45 minutos para probar los tres perfumes sobre la piel, sin prisa. La
+                  cita es gratuita y te llevas muestras a casa.
+                </p>
+                <p>Abrimos de martes a sábado, de 10:00 a 18:00.</p>
+              </StoryTile>
+            </Carousel>
           </div>
         </section>
+
+        {/* Close up */}
+        <section id="de-cerca" aria-labelledby="de-cerca-title" className="scroll-mt-14 bg-bruma py-20 sm:py-28">
+          <SectionHeading id="de-cerca-title" title="Cada perfume, de cerca." />
+          <div className="wrap mt-10">
+            <MineralAccordion />
+          </div>
+        </section>
+
+        {/* Compare */}
+        <section id="comparar" aria-labelledby="comparar-title" className="scroll-mt-14 py-20 sm:py-28">
+          <SectionHeading id="comparar-title" title="Los tres, lado a lado." />
+          <div className="wrap mt-10 overflow-x-auto">
+            <table className="w-full min-w-[640px] table-fixed border-collapse text-left">
+              <caption className="sr-only-focusable">Comparativa de los tres perfumes</caption>
+              <thead>
+                <tr>
+                  <td className="w-[7.5rem] sm:w-[9rem]" />
+                  {fragrances.map((f) => (
+                    <th key={f.slug} scope="col" className="px-4 pb-6 align-bottom font-normal">
+                      <span className="cut mb-4 block w-28 bg-nieve [--cut:10px] sm:w-36">
+                        <Image src={productShots[f.slug]} alt="" sizes="160px" className="photo-fade h-auto w-full" />
+                      </span>
+                      <span className="t-heading block">{f.name}</span>
+                      <span className="mt-1 block text-liquen">100 ml, {f.price}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {compareRows.map(([label, value]) => (
+                  <tr key={label} className="border-t border-veta">
+                    <th scope="row" className="py-4 pr-4 align-top font-normal text-liquen">
+                      {label}
+                    </th>
+                    {fragrances.map((f) => (
+                      <td key={f.slug} className="px-4 py-4 align-top">
+                        {value(f)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Booking */}
+        <section id="cita" aria-labelledby="cita-title" className="scroll-mt-14 bg-bruma py-20 sm:py-28">
+          <div className="wrap lg:grid lg:grid-cols-12 lg:gap-x-10">
+            <div className="lg:col-span-5">
+              <h2 id="cita-title" className="t-title max-w-[12ch]">
+                Pruébalos en el atelier.
+              </h2>
+              <p className="t-lede mt-6 max-w-[40ch] text-liquen">
+                La cita dura 45 minutos. Probarás los tres perfumes sobre la piel y te llevarás muestras a casa.
+              </p>
+              <dl className="mt-10 grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-3 border-t border-veta pt-6">
+                <dt className="text-liquen">Dónde</dt>
+                <dd>Grasse, Francia. Te enviamos la dirección al confirmar.</dd>
+                <dt className="text-liquen">Cuándo</dt>
+                <dd>De martes a sábado, de 10:00 a 18:00</dd>
+                <dt className="text-liquen">Precio</dt>
+                <dd>Gratuita</dd>
+              </dl>
+            </div>
+            <div className="mt-12 lg:col-span-7 lg:mt-0">
+              <AppointmentForm />
+            </div>
+          </div>
+        </section>
+
+        {/* Site index */}
+        <nav aria-labelledby="indice-title" className="wrap py-16">
+          <h2 id="indice-title" className="t-heading">
+            Explora Vauclère
+          </h2>
+          <div className="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <h3 className="text-sm text-liquen">Los perfumes</h3>
+              <ul className="mt-3">
+                {fragrances.map((f) => (
+                  <li key={f.slug}>
+                    <a href={`#${f.slug}`} className="link-quiet inline-flex min-h-11 items-center">
+                      {f.name}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a href="#coleccion" className="link-quiet inline-flex min-h-11 items-center">
+                    {coffret.name}
+                  </a>
+                </li>
+                <li>
+                  <a href="#comparar" className="link-quiet inline-flex min-h-11 items-center">
+                    Comparar
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-sm text-liquen">La casa</h3>
+              <ul className="mt-3">
+                <li>
+                  <a href="#descubre" className="link-quiet inline-flex min-h-11 items-center">
+                    Cómo los hacemos
+                  </a>
+                </li>
+                <li>
+                  <a href="#de-cerca" className="link-quiet inline-flex min-h-11 items-center">
+                    El frasco en 3D
+                  </a>
+                </li>
+                <li>
+                  <a href="#cita" className="link-quiet inline-flex min-h-11 items-center">
+                    Pedir cita en el atelier
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </nav>
       </main>
 
-      <footer className="relative z-20 border-t border-veta bg-bruma px-5 py-10 sm:px-8 lg:px-12">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-display text-2xl">Vauclère</p>
-            <p className="t-small mt-2 max-w-[52ch] text-liquen">
-              Vauclère es una marca ficticia creada como demostración. © 2026
-            </p>
-          </div>
-          <a href="#contenido" className="link-quiet t-small inline-flex min-h-11 items-center self-start sm:self-auto">
-            Volver arriba
-          </a>
+      <footer className="border-t border-veta bg-craie">
+        <div className="wrap space-y-3 py-10 text-sm text-liquen">
+          <p>Precios con IVA incluido. Las imágenes de producto son renders 3D del frasco.</p>
+          <p>Vauclère es una marca ficticia creada como demostración. No vende productos reales.</p>
+          <p className="pt-4 text-ardoise">© 2026 Vauclère</p>
         </div>
       </footer>
     </>

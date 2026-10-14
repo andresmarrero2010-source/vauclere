@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { fragrances } from "@/lib/fragrances";
+import { setBookingScent, useBookingScent } from "@/lib/booking";
+import { coffret, fragrances } from "@/lib/fragrances";
 
 type Field = "name" | "email" | "date";
 type Errors = Partial<Record<Field, string>>;
@@ -37,6 +38,7 @@ export function AppointmentForm() {
   const statusRef = useRef<HTMLDivElement>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const scent = useBookingScent();
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -114,13 +116,20 @@ export function AppointmentForm() {
         </div>
         <div>
           <label htmlFor={`${id}-scent`}>Perfume que quieres probar</label>
-          <select id={`${id}-scent`} name="scent" defaultValue="todos" className={fieldClass}>
+          <select
+            id={`${id}-scent`}
+            name="scent"
+            value={scent}
+            onChange={(e) => setBookingScent(e.target.value)}
+            className={fieldClass}
+          >
             <option value="todos">Los tres</option>
             {fragrances.map((f) => (
               <option key={f.slug} value={f.slug}>
                 {f.name}
               </option>
             ))}
+            <option value={coffret.slug}>{coffret.name}</option>
           </select>
         </div>
         <div>

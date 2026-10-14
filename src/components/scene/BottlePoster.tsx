@@ -24,7 +24,6 @@ export function BottlePoster({ className = "" }: { className?: string }) {
           <stop offset="1" stopColor="#1c2627" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect x="62" y="408" width="276" height="26" rx="3" fill="#c7cdc8" />
       <ellipse cx="200" cy="408" rx="120" ry="12" fill="url(#poster-shadow)" />
       <polygon points="118,196 282,196 290,406 110,406" fill="url(#poster-glass)" stroke="#a3ada6" />
       <polygon points="128,262 272,262 278,388 122,388" fill="url(#poster-liquid)" opacity="0.92" />
