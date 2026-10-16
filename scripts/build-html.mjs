@@ -104,4 +104,58 @@ ${ldJson}
 `;
 await writeFile(join(ART, "index.html"), artifact);
 
-console.log(`html/ and artifact-html/ written; ${images.size} images, css ${Math.round(css.length / 1024)} KB`);
+// 3. One self-contained file to send: images as data URIs and three.js inlined, so it
+//    opens with a double click (file://) and works offline, with no external requests.
+const DELIVERY = join(root, "entrega");
+await rm(DELIVERY, { recursive: true, force: true });
+await mkdir(DELIVERY, { recursive: true });
+
+let inlineMarkup = markup;
+for (const file of images.keys()) {
+  const ext = file.split(".").pop();
+  const mime = ext === "svg" ? "image/svg+xml" : ext === "png" ? "image/png" : "image/jpeg";
+  const data = (await readFile(join(SITE, "assets", file))).toString("base64");
+  inlineMarkup = inlineMarkup.replaceAll(`assets/${file}`, `data:${mime};base64,${data}`);
+}
+
+// three.js 0.170 is a single ES module ending in one `export{a as B,...}`; turn that
+// clause into a local THREE object so library and viewer share one inline module.
+const three = await readFile(join(root, "vendor/three-0.170.0.module.min.js"), "utf8");
+const exportAt = three.lastIndexOf("export{");
+const exportList = three.slice(exportAt + "export{".length, three.lastIndexOf("}"));
+const namespace = exportList
+  .split(",")
+  .map((entry) => {
+    const [local, exported = local] = entry.trim().split(/\s+as\s+/);
+    return `${exported}:${local}`;
+  })
+  .join(",");
+const viewerBody = viewerJs.replace(/^import \* as THREE from "[^"]+";\s*$/m, "");
+if (viewerBody === viewerJs) throw new Error("viewer.js: three.js import line not found");
+const inlineViewer = `${three.slice(0, exportAt)}\nconst THREE={${namespace}};\n{\n${viewerBody}\n}`;
+
+const iconSvg = (await readFile(join(SRC, "icon.svg"))).toString("base64");
+const single = `<!doctype html>
+<html lang="${lang}" class="${htmlClass}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vauclère, perfumería mineral de Grasse</title>
+${[...description, ...theme].join("\n")}
+<link rel="icon" href="data:image/svg+xml;base64,${iconSvg}">
+<style>${css}</style>
+</head>
+<body>
+${inlineMarkup}
+${ldJson}
+<script>${appJs}</script>
+<script type="module">${inlineViewer}</script>
+</body>
+</html>
+`;
+if (single.includes("�")) throw new Error("single file contains U+FFFD");
+await writeFile(join(DELIVERY, "vauclere.html"), single);
+
+console.log(
+  `html/, artifact-html/ and entrega/vauclere.html written; ${images.size} images, css ${Math.round(css.length / 1024)} KB, single file ${Math.round(single.length / 1024)} KB`,
+);
