@@ -20,20 +20,22 @@ const description =
   "Perfumería mineral de Grasse. Tres perfumes compuestos a partir de sal, esquisto y tiza, en frascos de cristal tallados a mano.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  // Origin only: file-based images (opengraph-image.png) already carry the base path,
+  // so a base URL with /<repo> in it would repeat it. Page URLs below are absolute.
+  metadataBase: new URL(new URL(siteUrl).origin),
   title: {
     default: "Vauclère, perfumería mineral de Grasse",
     template: "%s | Vauclère",
   },
   description,
-  alternates: { canonical: "/" },
+  alternates: { canonical: `${siteUrl}/` },
   openGraph: {
     type: "website",
     locale: "es_ES",
     siteName: "Vauclère",
     title: "Vauclère, perfumería mineral de Grasse",
     description,
-    url: "/",
+    url: `${siteUrl}/`,
   },
   twitter: { card: "summary_large_image" },
 };
