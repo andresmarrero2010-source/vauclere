@@ -89,6 +89,63 @@
   window.addEventListener("hashchange", syncHash);
   syncHash();
 
+  // ------------------------------------- header scroll-spy (mirrors src/lib/enhance.ts)
+  var spyList = document.querySelector("[data-scrollspy]");
+  if (spyList) {
+    var indicator = spyList.querySelector(".nav-indicator");
+    var spyLinks = Array.prototype.slice.call(spyList.querySelectorAll('a[href^="#"]'));
+    var spyTargets = spyLinks.map(function (a) {
+      return document.getElementById(a.hash.slice(1));
+    });
+    var spyFrame = 0;
+    var spyUpdate = function () {
+      spyFrame = 0;
+      var line = window.innerHeight * 0.35;
+      var active = -1;
+      spyTargets.forEach(function (target, i) {
+        if (target && target.getBoundingClientRect().top <= line) active = i;
+      });
+      if (active >= 0 && spyTargets[active].getBoundingClientRect().bottom < line) active = -1;
+      spyLinks.forEach(function (a, i) {
+        if (i === active) a.setAttribute("aria-current", "location");
+        else a.removeAttribute("aria-current");
+      });
+      if (!indicator) return;
+      if (active < 0) {
+        indicator.style.opacity = "0";
+        return;
+      }
+      var box = spyList.getBoundingClientRect();
+      var link = spyLinks[active].getBoundingClientRect();
+      indicator.style.transform = "translateX(" + (link.left - box.left) + "px) scaleX(" + link.width + ")";
+      indicator.style.opacity = "1";
+    };
+    var spySchedule = function () {
+      if (!spyFrame) spyFrame = requestAnimationFrame(spyUpdate);
+    };
+    window.addEventListener("scroll", spySchedule, { passive: true });
+    window.addEventListener("resize", spySchedule);
+    spyUpdate();
+  }
+
+  // ------------------------------------------- photo reveals (mirrors src/lib/enhance.ts)
+  if (!reduceMotion.matches && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("js-reveal");
+    var revealer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.setAttribute("data-revealed", "");
+          revealer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    document.querySelectorAll("[data-reveal]").forEach(function (el) {
+      revealer.observe(el);
+    });
+  }
+
   // ---------------------------------------------------- booking preselection
   var form = document.querySelector('form[aria-label="Pedir cita"]');
   var scentSelect = form && form.querySelector('select[name="scent"]');

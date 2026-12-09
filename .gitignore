@@ -47,3 +47,6 @@ next-env.d.ts
 /artifact
 /.next-export
 /artifact-html
+
+# Download bundle of entrega/vauclere.html (rebuilt on demand)
+/entrega/*.zip

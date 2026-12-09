@@ -1,5 +1,5 @@
 import Image, { type StaticImageData } from "next/image";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import ambreImg from "@/assets/flacons/ambre-de-sel.jpg";
 import atelierImg from "@/assets/flacons/atelier.jpg";
 import coffretImg from "@/assets/flacons/coffret.jpg";
@@ -12,6 +12,7 @@ import vetiverImg from "@/assets/flacons/vetiver-noir.jpg";
 import { AppointmentForm } from "@/components/AppointmentForm";
 import { BookLink } from "@/components/BookLink";
 import { Carousel } from "@/components/Carousel";
+import { Enhancements } from "@/components/Enhancements";
 import { CalendarIcon, CoffretIcon, CompareIcon, FlaconIcon } from "@/components/icons";
 import { MineralAccordion } from "@/components/MineralAccordion";
 import { StoryTile } from "@/components/StoryTile";
@@ -65,61 +66,40 @@ export default function Home() {
         Saltar al contenido
       </a>
 
-      <header className="theme-dark">
-        <div className="wrap flex items-center justify-between gap-4 py-1">
-          <a href="#contenido" className="font-display py-2.5 text-2xl leading-none tracking-tight">
+      {/* One translucent header: brand, the four sections (gold rule follows the one being read), booking */}
+      <header className="theme-dark sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-md backdrop-saturate-150">
+        <div className="wrap flex h-16 items-center justify-between gap-6">
+          <a href="#contenido" className="font-display py-3 text-2xl leading-none tracking-tight">
             Vauclère
           </a>
-          <nav aria-label="Principal">
-            <ul className="flex gap-5 text-[0.9375rem] sm:gap-8">
+          <nav aria-label="Principal" className="flex items-center gap-7">
+            <ul data-scrollspy className="relative hidden gap-7 text-sm md:flex">
               <li>
-                <a href="#contenido" aria-current="page" className="inline-block py-3">
-                  Perfumes
-                </a>
-              </li>
-              <li>
-                <a href="#descubre" className="link-quiet inline-block py-3">
-                  La casa
-                </a>
-              </li>
-              <li>
-                <a href="#cita" className="link-quiet inline-block py-3">
-                  Atelier
-                </a>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </header>
-
-      {/* Local navigation: sticks while the global header scrolls away */}
-      <div className="theme-dark sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md backdrop-saturate-150">
-        <div className="wrap flex h-14 items-center justify-between gap-4">
-          <p className="font-display text-xl">Perfumes</p>
-          <nav aria-label="Secciones de perfumes" className="flex items-center gap-6">
-            <ul className="hidden gap-6 text-sm md:flex">
-              <li>
-                <a href="#coleccion" className="link-quiet py-3">
+                <a href="#coleccion" className="nav-link">
                   Colección
                 </a>
               </li>
               <li>
-                <a href="#de-cerca" className="link-quiet py-3">
+                <a href="#descubre" className="nav-link">
+                  La casa
+                </a>
+              </li>
+              <li>
+                <a href="#de-cerca" className="nav-link">
                   De cerca
                 </a>
               </li>
               <li>
-                <a href="#comparar" className="link-quiet py-3">
+                <a href="#comparar" className="nav-link">
                   Comparar
                 </a>
               </li>
+              <li aria-hidden="true" className="nav-indicator" />
             </ul>
-            <BookLink className="facet facet-accent inline-flex min-h-9 items-center px-4 text-sm">
-              Pedir cita
-            </BookLink>
+            <BookLink className="facet facet-accent inline-flex min-h-10 items-center px-5 text-sm">Pedir cita</BookLink>
           </nav>
         </div>
-      </div>
+      </header>
 
       <main id="contenido" tabIndex={-1} className="outline-none">
         {/* Chapter navigation: one icon per product */}
@@ -140,9 +120,9 @@ export default function Home() {
           </ul>
         </nav>
 
-        {/* Hero */}
-        <section aria-labelledby="hero-title" className="pt-12 sm:pt-16">
-          <div className="wrap text-center">
+        {/* Hero: title first, then the photograph edge to edge at its own proportions */}
+        <section aria-labelledby="hero-title">
+          <div className="wrap pt-14 pb-10 text-center sm:pt-20 sm:pb-14">
             <h1 id="hero-title" className="t-display">
               <span className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
                 <span data-intro-line className="block">
@@ -153,16 +133,53 @@ export default function Home() {
             <p data-intro-fade className="t-heading mx-auto mt-4 max-w-[22ch] text-muted">
               La piedra también tiene perfume.
             </p>
+            <div data-intro-fade style={{ "--i": 1 } as CSSProperties} className="mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
+              <a href="#coleccion" className="facet inline-flex min-h-11 items-center px-6 text-paper">
+                Ver la colección
+              </a>
+              <BookLink className="link-quiet inline-flex min-h-11 items-center">Pedir cita en el atelier</BookLink>
+            </div>
           </div>
-          <div data-intro-stage className="wrap mt-6">
-            <Image
-              src={heroImg}
-              alt="Los tres frascos de Vauclère sobre mármol blanco junto a una ventana: Ambre de sel, Vétiver noir e Iris de craie"
-              preload
-              placeholder="blur"
-              sizes="(min-width: 1120px) 1120px, 100vw"
-              className="cut h-auto w-full"
-            />
+          {/* The clip keeps the intro's settling zoom from widening the page */}
+          <div className="overflow-hidden">
+            <div data-intro-stage>
+              <Image
+                src={heroImg}
+                alt="Los tres frascos de Vauclère sobre mármol blanco junto a una ventana: Ambre de sel, Vétiver noir e Iris de craie"
+                preload
+                placeholder="blur"
+                sizes="100vw"
+                className="h-auto w-full"
+              />
+            </div>
+          </div>
+          {/* The three flacons, named in the order they stand */}
+          <ul className="wrap grid grid-cols-3 gap-2 border-b border-line py-6 text-center sm:gap-4">
+            {fragrances.map((f) => (
+              <li key={f.slug}>
+                <a href={`#${f.slug}`} className="inline-flex flex-col items-center gap-1 py-1">
+                  <span className="font-display text-base leading-tight whitespace-nowrap sm:text-2xl">{f.name}</span>
+                  <span className="tabular text-sm text-muted">100 ml, {f.price}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Manifesto */}
+        <section aria-labelledby="manifiesto-title" className="theme-dark py-24 sm:py-32">
+          <div className="wrap grid gap-8 lg:grid-cols-12 lg:gap-x-10">
+            <div aria-hidden="true" className="h-px w-16 bg-gold lg:col-span-12" />
+            <h2 id="manifiesto-title" className="t-title max-w-[20ch] lg:col-span-9">
+              Componemos perfumes a partir de minerales recogidos a mano.
+            </h2>
+            <p className="t-lede max-w-[46ch] text-muted lg:col-span-6 lg:col-start-4">
+              Sal de la Camarga, esquisto de los Alpes Marítimos y tiza de Champaña. Cada mineral reposa seis
+              semanas antes de entrar en la fórmula, y cada frasco se talla en ocho caras en Biot.
+            </p>
+            <a href="#descubre" className="link-quiet inline-flex min-h-11 items-center self-start lg:col-span-6 lg:col-start-4">
+              Así se hace un Vauclère
+            </a>
           </div>
         </section>
 
@@ -187,13 +204,15 @@ export default function Home() {
                     </BookLink>
                   </div>
                 </div>
-                <Image
-                  src={irisImg}
-                  alt="Frasco de Iris de craie junto a un bloque de tiza y pétalos de iris"
-                  placeholder="blur"
-                  sizes="(min-width: 768px) 560px, 88vw"
-                  className="aspect-[4/5] h-full w-full object-cover md:aspect-auto"
-                />
+                <div data-reveal className="overflow-hidden">
+                  <Image
+                    src={irisImg}
+                    alt="Frasco de Iris de craie junto a un bloque de tiza y pétalos de iris"
+                    placeholder="blur"
+                    sizes="(min-width: 768px) 560px, 88vw"
+                    className="aspect-[4/5] h-full w-full object-cover md:aspect-auto"
+                  />
+                </div>
               </article>
             </li>
             <li className="w-[min(88vw,1120px)] shrink-0 snap-start">
@@ -208,20 +227,22 @@ export default function Home() {
                     Reservarlo para tu cita
                   </BookLink>
                 </div>
-                <Image
-                  src={coffretImg}
-                  alt="Los tres frascos en formato pequeño delante de la caja de Vauclère"
-                  placeholder="blur"
-                  sizes="(min-width: 768px) 560px, 88vw"
-                  className="aspect-square h-full w-full object-cover md:aspect-auto"
-                />
+                <div data-reveal className="overflow-hidden">
+                  <Image
+                    src={coffretImg}
+                    alt="Los tres frascos en formato pequeño delante de la caja de Vauclère"
+                    placeholder="blur"
+                    sizes="(min-width: 768px) 560px, 88vw"
+                    className="aspect-square h-full w-full object-cover md:aspect-auto"
+                  />
+                </div>
               </article>
             </li>
           </Carousel>
         </section>
 
         {/* Collection */}
-        <section id="coleccion" aria-labelledby="coleccion-title" className="theme-dark scroll-mt-14 py-20 sm:py-28">
+        <section id="coleccion" aria-labelledby="coleccion-title" className="theme-dark scroll-mt-16 py-20 sm:py-28">
           <SectionHeading
             id="coleccion-title"
             title="Elige tu mineral."
@@ -235,14 +256,16 @@ export default function Home() {
             <Carousel label="Perfumes de la colección">
               {fragrances.map((f) => (
                 <li key={f.slug} className="w-[min(78vw,320px)] shrink-0 snap-start">
-                  <article className="cut flex h-full flex-col items-center bg-surface pb-8 text-center">
-                    <Image
-                      src={productShots[f.slug]}
-                      alt={`Frasco de ${f.name} sobre mármol, con ${f.mineral.toLowerCase()}`}
-                      placeholder="blur"
-                      sizes="(min-width: 640px) 320px, 78vw"
-                      className="aspect-[4/5] w-full object-cover"
-                    />
+                  <article data-card className="cut flex h-full flex-col items-center bg-surface pb-8 text-center">
+                    <div data-reveal className="w-full overflow-hidden">
+                      <Image
+                        src={productShots[f.slug]}
+                        alt={`Frasco de ${f.name} sobre mármol, con ${f.mineral.toLowerCase()}`}
+                        placeholder="blur"
+                        sizes="(min-width: 640px) 320px, 78vw"
+                        className="aspect-[4/5] w-full object-cover"
+                      />
+                    </div>
                     <p className="mt-5 flex min-h-6 items-center px-6">
                       {f.isNew && <span className="bg-gold px-2 py-0.5 text-sm text-on-gold">Nuevo</span>}
                     </p>
@@ -252,7 +275,7 @@ export default function Home() {
                     </p>
                     <h3 className="t-heading mt-2 px-6">{f.name}</h3>
                     <p className="mt-3 max-w-[26ch] px-6 text-muted">{f.line}</p>
-                    <p className="mt-auto pt-6">100 ml, {f.price}</p>
+                    <p className="tabular mt-auto pt-6">100 ml, {f.price}</p>
                     <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6">
                       <BookLink
                         scent={f.slug}
@@ -273,14 +296,16 @@ export default function Home() {
                 </li>
               ))}
               <li className="w-[min(78vw,320px)] shrink-0 snap-start">
-                <article className="cut flex h-full flex-col items-center bg-surface pb-8 text-center">
-                  <Image
-                    src={coffretImg}
-                    alt={`${coffret.name}: los tres frascos pequeños y la caja`}
-                    placeholder="blur"
-                    sizes="(min-width: 640px) 320px, 78vw"
-                    className="aspect-[4/5] w-full object-cover"
-                  />
+                <article data-card className="cut flex h-full flex-col items-center bg-surface pb-8 text-center">
+                  <div data-reveal className="w-full overflow-hidden">
+                    <Image
+                      src={coffretImg}
+                      alt={`${coffret.name}: los tres frascos pequeños y la caja`}
+                      placeholder="blur"
+                      sizes="(min-width: 640px) 320px, 78vw"
+                      className="aspect-[4/5] w-full object-cover"
+                    />
+                  </div>
                   <p className="mt-5 min-h-6" />
                   <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
                     {liquids.map((l) => (
@@ -303,7 +328,7 @@ export default function Home() {
         </section>
 
         {/* How it is made */}
-        <section id="descubre" aria-labelledby="descubre-title" className="scroll-mt-14 py-20 sm:py-28">
+        <section id="descubre" aria-labelledby="descubre-title" className="scroll-mt-16 py-20 sm:py-28">
           <SectionHeading id="descubre-title" title="Así se hace un Vauclère." />
           <div className="mt-10">
             <Carousel label="Cómo hacemos los perfumes">
@@ -403,7 +428,7 @@ export default function Home() {
         </section>
 
         {/* Close up */}
-        <section id="de-cerca" aria-labelledby="de-cerca-title" className="theme-dark scroll-mt-14 py-20 sm:py-28">
+        <section id="de-cerca" aria-labelledby="de-cerca-title" className="theme-dark scroll-mt-16 py-20 sm:py-28">
           <SectionHeading id="de-cerca-title" title="Cada perfume, de cerca." />
           <div className="wrap mt-10">
             <MineralAccordion />
@@ -411,7 +436,7 @@ export default function Home() {
         </section>
 
         {/* Compare */}
-        <section id="comparar" aria-labelledby="comparar-title" className="scroll-mt-14 py-20 sm:py-28">
+        <section id="comparar" aria-labelledby="comparar-title" className="scroll-mt-16 py-20 sm:py-28">
           <SectionHeading id="comparar-title" title="Los tres, lado a lado." />
           <div className="wrap mt-10 overflow-x-auto">
             <table className="w-full min-w-[640px] table-fixed border-collapse text-left">
@@ -449,7 +474,7 @@ export default function Home() {
         </section>
 
         {/* Booking */}
-        <section id="cita" aria-labelledby="cita-title" className="theme-dark scroll-mt-14 py-20 sm:py-28">
+        <section id="cita" aria-labelledby="cita-title" className="theme-dark scroll-mt-16 py-20 sm:py-28">
           <div className="wrap lg:grid lg:grid-cols-12 lg:gap-x-10">
             <div className="lg:col-span-5">
               <h2 id="cita-title" className="t-title max-w-[12ch]">
@@ -473,14 +498,21 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Site index */}
-        <nav aria-labelledby="indice-title" className="wrap py-16">
-          <h2 id="indice-title" className="t-heading">
-            Explora Vauclère
-          </h2>
-          <div className="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      </main>
+
+      <footer className="theme-dark border-t border-gold/40">
+        <div className="wrap grid gap-12 py-16 sm:py-20 lg:grid-cols-12 lg:gap-x-10">
+          <div className="lg:col-span-5">
+            <p className="font-display text-5xl leading-none tracking-tight">Vauclère</p>
+            <p className="mt-5 max-w-[34ch] text-muted">Perfumería mineral en Grasse. Tres perfumes, tres minerales, un frasco tallado a mano.</p>
+            <BookLink className="facet facet-accent mt-8 inline-flex min-h-11 items-center px-6">Pedir cita</BookLink>
+          </div>
+          <nav aria-labelledby="indice-title" className="grid gap-10 sm:grid-cols-3 lg:col-span-7">
+            <h2 id="indice-title" className="sr-only-focusable">
+              Explora Vauclère
+            </h2>
             <div>
-              <h3 className="text-sm text-muted">Los perfumes</h3>
+              <h3 className="text-sm text-gold">Los perfumes</h3>
               <ul className="mt-3">
                 {fragrances.map((f) => (
                   <li key={f.slug}>
@@ -494,15 +526,10 @@ export default function Home() {
                     {coffret.name}
                   </a>
                 </li>
-                <li>
-                  <a href="#comparar" className="link-quiet inline-flex min-h-11 items-center">
-                    Comparar
-                  </a>
-                </li>
               </ul>
             </div>
             <div>
-              <h3 className="text-sm text-muted">La casa</h3>
+              <h3 className="text-sm text-gold">La casa</h3>
               <ul className="mt-3">
                 <li>
                   <a href="#descubre" className="link-quiet inline-flex min-h-11 items-center">
@@ -515,23 +542,32 @@ export default function Home() {
                   </a>
                 </li>
                 <li>
-                  <a href="#cita" className="link-quiet inline-flex min-h-11 items-center">
-                    Pedir cita en el atelier
+                  <a href="#comparar" className="link-quiet inline-flex min-h-11 items-center">
+                    Comparar
                   </a>
                 </li>
               </ul>
             </div>
-          </div>
-        </nav>
-      </main>
-
-      <footer className="theme-dark border-t border-gold/40">
-        <div className="wrap space-y-3 py-10 text-sm text-muted">
-          <p>Precios con IVA incluido. Las imágenes de producto son renders 3D del frasco.</p>
+            <div>
+              <h3 className="text-sm text-gold">Atelier</h3>
+              <address className="mt-4 space-y-2 not-italic text-muted">
+                <p>Grasse, Francia</p>
+                <p>De martes a sábado, de 10:00 a 18:00</p>
+                <p>
+                  <a href="#cita" className="link-quiet inline-flex min-h-11 items-center text-ink">
+                    Pedir cita en el atelier
+                  </a>
+                </p>
+              </address>
+            </div>
+          </nav>
+        </div>
+        <div className="wrap flex flex-col gap-2 border-t border-line py-6 text-sm text-muted sm:flex-row sm:justify-between">
           <p>Vauclère es una marca ficticia creada como demostración. No vende productos reales.</p>
-          <p className="pt-4 text-ink">© 2026 Vauclère</p>
+          <p>Precios con IVA incluido. © 2026 Vauclère</p>
         </div>
       </footer>
+      <Enhancements />
     </>
   );
 }

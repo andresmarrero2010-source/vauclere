@@ -67,11 +67,23 @@ Reutiliza el HTML y el CSS que genera el build estático, así que se ve igual q
 
 `STATIC_EXPORT=1 npm run export:artifact` genera una copia estática en `artifact/`, adaptada al visor de Artifacts: rutas calculadas en el navegador, fuentes incrustadas y recursos bajo `site/_next/`. Esa carpeta es la que se publica.
 
+## Publicar en GitHub Pages
+
+`.github/workflows/pages.yml` publica la web en cada push a `main`. Genera el export estático con `STATIC_EXPORT=1`, toma `BASE_PATH` (`/<repo>`) y `NEXT_PUBLIC_SITE_URL` de `actions/configure-pages`, y `scripts/pages-extras.mjs` añade `robots.txt` y `sitemap.xml`. En el repositorio, *Settings → Pages → Source* debe estar en **GitHub Actions**.
+
+Prueba local bajo una subruta (en Git Bash, `MSYS_NO_PATHCONV=1` evita que `/vauclere` se convierta en ruta de Windows):
+
+```bash
+MSYS_NO_PATHCONV=1 STATIC_EXPORT=1 BASE_PATH=/vauclere NEXT_PUBLIC_SITE_URL=https://usuario.github.io/vauclere npx next build
+```
+
 ## Decisiones de diseño
 
 - **Paleta negro, dorado y blanco:** Negro `#0B0B0D`, Dorado `#C6A667`, Blanco `#F7F5F0`, Carbón `#343434`. Los componentes usan tokens semánticos (`paper`, `surface`, `ink`, `muted`, `line`, `gold`) y la clase `.theme-dark` los invierte para las secciones negras.
 - **Tipografía:** Marcellus, con aire de inscripción en piedra, para titulares; Hanken Grotesk para el texto.
 - **Una única coreografía de entrada**, en CSS puro: empieza en el primer pintado y no retrasa el LCP.
+- **Movimiento con criterio (Emil Kowalski):** curvas propias (`--ease-out`, `--ease-in-out`), botones que ceden al pulsar (`scale(0.97)`), diálogos con transiciones interrumpibles que salen más rápido de lo que entran, y fotos que se descubren una sola vez al entrar en pantalla. El hover solo existe con puntero fino, y con movimiento reducido no hay desplazamientos.
+- **Cabecera única translúcida** con indicador dorado de la sección que se está leyendo (scroll-spy con `aria-current`).
 - **Un solo canvas WebGL** (el visor de cerca); el resto son imágenes optimizadas por `next/image`.
 - **Botones con esquinas talladas**, como las caras del frasco. Se dibujan con gradientes y no con `clip-path`, para que el foco siga siendo visible.
 
@@ -87,6 +99,6 @@ Reutiliza el HTML y el CSS que genera el build estático, así que se ve igual q
 ## Pendiente antes de publicar
 
 1. **Reservas:** el formulario valida en el cliente, pero no envía datos. Conecta un backend en `AppointmentForm.tsx`, en el punto marcado.
-2. **URL pública:** define `NEXT_PUBLIC_SITE_URL` para el canonical, el sitemap y Open Graph.
+2. **URL pública:** en GitHub Pages la define el workflow; en otro hosting, define `NEXT_PUBLIC_SITE_URL` para el canonical, el sitemap y Open Graph.
 3. **Dispositivos reales:** prueba en iOS Safari y en GPUs modestas, porque headless usa WebGL por software.
 4. **Aviso de consola conocido:** `THREE.Clock` obsoleto. Lo emite R3F 9.8 internamente y desaparecerá al actualizarlo.

@@ -17,7 +17,10 @@ const eslintConfig = defineConfig([
     "artifact/**",
     "artifact-html/**",
     "html/**",
+    "entrega/**",
     ".qa/**",
+    // Third-party code, vendored as published.
+    "vendor/**",
   ]),
 ]);
 

@@ -83,17 +83,24 @@ test.describe("Home", () => {
     await expect(page.getByLabel("Perfume que quieres probar")).toHaveValue("vetiver-noir");
   });
 
-  test("navigation links reach their sections", async ({ page }) => {
+  test("navigation links reach their sections", async ({ page, isMobile }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Principal" });
-    for (const [link, id] of [
-      ["La casa", "descubre"],
-      ["Atelier", "cita"],
-    ] as const) {
-      await nav.getByRole("link", { name: link }).click();
-      await expect(page).toHaveURL(new RegExp(`#${id}$`));
-      await expect(page.locator(`#${id}`)).toBeInViewport();
+    // Section links live in the header on wide screens; phones use the product strip.
+    if (!isMobile) {
+      for (const [link, id] of [
+        ["La casa", "descubre"],
+        ["Comparar", "comparar"],
+      ] as const) {
+        await nav.getByRole("link", { name: link }).click();
+        await expect(page).toHaveURL(new RegExp(`#${id}$`));
+        await expect(page.locator(`#${id}`)).toBeInViewport();
+        await expect(nav.getByRole("link", { name: link })).toHaveAttribute("aria-current", "location");
+      }
     }
+    await nav.getByRole("link", { name: "Pedir cita" }).click();
+    await expect(page).toHaveURL(/#cita$/);
+    await expect(page.locator("#cita")).toBeInViewport();
     await page.getByRole("navigation", { name: "Productos" }).getByRole("link", { name: "Comparar" }).click();
     await expect(page.locator("#comparar")).toBeInViewport();
   });
